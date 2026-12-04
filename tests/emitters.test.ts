@@ -285,3 +285,46 @@ describe("jinja2 emitter", () => {
     expect(file("rules/jinja2/rules.json")).toContain("**/*.html.j2");
   });
 });
+
+describe("minijinja emitter", () => {
+  const all = bricks.flatMap((b) => b.parts.map((p) => [`ui/${b.dir}/${p.name.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase()}`, p] as const));
+
+  it("writes the Jinja2 bodies as .html templates (same DOM source, own header)", () => {
+    for (const [stem] of all) {
+      const mj = file(`minijinja/${stem}.html`);
+      const j2 = file(`jinja2/${stem}.html.j2`);
+      const body = (s: string) => s.slice(s.indexOf("-#}") + 3);
+      expect(body(mj), stem).toBe(body(j2));
+      expect(mj).not.toContain("Jinja2)");
+    }
+  });
+
+  it("never prints a bare bool/none and uses no Python methods or macro kwargs", () => {
+    const sources = [...all.map(([stem]) => file(`minijinja/${stem}.html`)), file("minijinja/ui8kit.html")];
+    for (const s of sources) {
+      expect(s).not.toMatch(/\{\{\s*(true|false|none|True|False|None)\s*\}\}/);
+      expect(s).not.toMatch(/\.(update|items|keys|values|get|append|lower|upper|strip|split|format)\(/);
+      expect(s).not.toMatch(/\bkwargs\b|\bvarargs\b/);
+    }
+  });
+
+  it("ships a macro per part (p={}, children=''), the Rust crate and rules", () => {
+    const wrapper = file("minijinja/ui8kit.html");
+    for (const [stem, part] of all) {
+      const macro = part.name.replace(/([a-z0-9])([A-Z])/g, "$1_$2").toLowerCase();
+      expect(wrapper).toContain(`{%- macro ${macro}(p={}, children='') -%}`);
+      expect(wrapper).toContain(`{%- include '${stem}.html' -%}`);
+    }
+    expect(file("minijinja/Cargo.toml")).toContain('name = "ui8kit_minijinja"');
+    expect(file("minijinja/Cargo.toml")).toContain('"preserve_order"');
+    expect(file("minijinja/Cargo.toml")).toContain('build = "build.rs"');
+    // Templates are embedded by build.rs from what is installed (a partial `ui8kit add` compiles); recipes are inlined.
+    expect(file("minijinja/build.rs")).toContain('collect(&root.join("ui"), &root, &mut found);');
+    expect(file("minijinja/src/recipes.rs")).toContain('("ui/icon/icon.variants.json", r#"{');
+    expect(files.some((f) => f.path === "minijinja/src/templates.rs")).toBe(false);
+    expect(file("minijinja/src/lib.rs")).toContain("pub fn register(env: &mut Environment<'_>)");
+    expect(file("minijinja/src/runtime.rs")).toContain("Value::from_safe_string");
+    expect(file("minijinja/src/classes.rs")).toContain('("button_classes", r#"');
+    expect(file("rules/minijinja/rules.json")).toContain("**/*.html");
+  });
+});

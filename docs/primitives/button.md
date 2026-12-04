@@ -34,7 +34,7 @@ unset omits the attribute.
 
 ## Props
 
-| Canonical (templ, Jinja2) | React / Solid | HTML (Svelte, Vue, WC) | Type | Default | Kind | Description |
+| Canonical (templ, Jinja2, MiniJinja) | React / Solid | HTML (Svelte, Vue, WC) | Type | Default | Kind | Description |
 | --- | --- | --- | --- | --- | --- | --- |
 | `Type` | `type` | `type` | `"button" \| "submit" \| "reset"` | — | prop | button type (default button) |
 | `Form` | `form` | `form` | `string` | — | passthrough attr | associated form id (button mode) |
@@ -47,7 +47,7 @@ unset omits the attribute.
 | `AriaExpanded` | `aria-expanded` | `aria-expanded` | `string` | — | passthrough attr |  |
 | `AriaControls` | `aria-controls` | `aria-controls` | `string` | — | passthrough attr |  |
 
-Also accepts: `class` (`className` in React), extra attributes (rest props in UI frameworks, `Attrs` in templ/Jinja2, `attrs` in Twig/Latte; caller wins), children.
+Also accepts: `class` (`className` in React), extra attributes (rest props in UI frameworks, `Attrs` in templ/Jinja2/MiniJinja, `attrs` in Twig/Latte; caller wins), children.
 
 ## Variants
 
@@ -55,7 +55,7 @@ _No variants: the primitive ships no visual classes; style it with token classes
 
 ## Children
 
-Accepts children (default slot / `children` / `{ children... }` / trusted HTML string in Twig, Latte, Jinja2 — see [runtimes](../runtimes/)). Void tags selected via `tag` render no children.
+Accepts children (default slot / `children` / `{ children... }` / trusted HTML string in Twig, Latte, Jinja2, MiniJinja — see [runtimes](../runtimes/)). Void tags selected via `tag` render no children.
 
 ## ARIA
 
@@ -73,12 +73,13 @@ Compose the part's classes without rendering it (custom root element, no asChild
 | Twig | `ui8kit_classes('buttonClasses', { class: '…' })` |
 | Latte | `\UI8Kit\Latte\Classes::buttonClasses(['class' => '…'])` |
 | Jinja2 | `button_classes(p)` |
+| MiniJinja | `button_classes(p)` (registered by `ui8kit_minijinja::register`) |
 
 React additionally supports `asChild` (merges props onto the single child via [Slot](slot.md)).
 
 ## Rendered DOM per state
 
-Canonical renderer output (children = `Content`); all 9 runtimes are parity-tested to produce this DOM.
+Canonical renderer output (children = `Content`); all 10 runtimes are parity-tested to produce this DOM.
 
 | State | Props | HTML |
 | --- | --- | --- |
@@ -183,6 +184,13 @@ import "github.com/ui8kit/codegen/generated/templ/ui/button"
 
 ```jinja
 {% with p = {'Type': 'submit', 'Class': 'bg-primary text-primary-foreground'}, children = 'Content' %}{% include 'ui/button/button.html.j2' %}{% endwith %}
+```
+
+**MiniJinja (Rust)** ([runtime notes](../runtimes/minijinja.md))
+
+```jinja
+{% import 'ui8kit.html' as ui %}
+{{ ui.button({'Type': 'submit', 'Class': 'bg-primary text-primary-foreground'}, children='Content') }}
 ```
 
 ---

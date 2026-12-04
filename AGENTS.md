@@ -16,8 +16,8 @@ Spec-driven generator: `bricks/<name>/<name>.def.ts` is the single source of tru
 
 ## Terminology
 
-- The set of outputs is **9 targets** (render targets): 5 UI frameworks (React, Vue 3, Svelte 5, SolidJS, Web Components)
-  + 4 server-side template engines (templ, Twig, Latte, Jinja2). Say "targets", not "runtimes"/"frameworks", for the set
+- The set of outputs is **10 targets** (render targets): 5 UI frameworks (React, Vue 3, Svelte 5, SolidJS, Web Components)
+  + 5 server-side template engines (templ, Twig, Latte, Jinja2, MiniJinja). Say "targets", not "runtimes"/"frameworks", for the set
   (see README → Terminology); code identifiers and CLI flags (`--runtimes`, `runtime/`, `r/<runtime>/`) keep their names.
 
 ## Documentation
@@ -29,7 +29,7 @@ Spec-driven generator: `bricks/<name>/<name>.def.ts` is the single source of tru
   (`scripts/docs.ts`) — after changing a brick/fixture run it and commit the result. Hand-written
   notes go only between `<!-- ui8kit-docs:prose:start/end -->`; runtimes/, contract.md, slot.md
   are fully hand-written. `bun run docs:check` (in `verify`) fails on stale docs;
-  `tests/docs.test.ts` executes every doc snippet in all 9 targets.
+  `tests/docs.test.ts` executes every doc snippet in all 10 targets.
 
 ## Commands
 
@@ -41,7 +41,7 @@ Spec-driven generator: `bricks/<name>/<name>.def.ts` is the single source of tru
 ## Runtime contract
 
 - Text is compared **strictly** by the parity suites (`tests/support/normalize.ts`): server
-  templates (Twig/Latte/Jinja2) print children flush against their tags (`<a>admin</a>`, exact
+  templates (Twig/Latte/Jinja2/MiniJinja) print children flush against their tags (`<a>admin</a>`, exact
   `<textarea>` value) — never wrap `{children}` / slots in newlines or indentation. Only
   whitespace-only nodes between sibling elements are ignored.
 - React boolean attrs are forwarded as-is (`checked={checked}`), never `|| undefined`:
@@ -89,6 +89,18 @@ Spec-driven generator: `bricks/<name>/<name>.def.ts` is the single source of tru
 - **Children are trusted HTML** (`{{ children|safe }}`, repeated per branch); never route user
   input into children (XSS). Props/text are autoescaped.
 
+## MiniJinja specifics
+
+- Output `generated/minijinja/`: the local crate `ui8kit_minijinja` (no crates.io). The templates are the Jinja2
+  emitter's `minijinja` dialect (`src/emitters/jinja2.ts`, `.html`, same bodies as `.html.j2`); the crate files come
+  from `src/emitters/minijinja.ts` (Cargo.toml, build.rs, classes.rs, recipes.rs, `ui8kit.html` macros, parity
+  harness) and `runtime/rust/*.rs` (helpers, `cn_merge` port, `register`).
+- MiniJinja is not Jinja2: no Python methods (`.update()`, `.items()`), no macro `kwargs`/`varargs`, a bare bool or
+  none prints `true`/`none` (Laravel Rust: `true`/empty), `undefined['x']` fails under SemiStrict. Templates must
+  never print a bare bool/none (`tests/emitters.test.ts` checks); helpers take `Value` and treat undefined as unset.
+- Local check: `cargo` on PATH, `bun test tests/parity.minijinja.test.ts` (CI also runs clippy `-D warnings`).
+- **Children are trusted HTML**, as in Jinja2.
+
 ## Twig / Latte specifics
 
 - Output `generated/twig/` and `generated/latte/` (Composer packages, `twig/twig ^3`,
@@ -131,6 +143,7 @@ npx ui8kit@3 init --yes --framework templ  --dir internal  && npx ui8kit@3 add b
 npx ui8kit@3 init --yes --framework twig   --dir templates && npx ui8kit@3 add button
 npx ui8kit@3 init --yes --framework latte  --dir templates && npx ui8kit@3 add button
 npx ui8kit@3 init --yes --framework jinja2 --dir templates && npx ui8kit@3 add button
+npx ui8kit@3 init --yes --framework minijinja --dir crates/ui8kit && npx ui8kit@3 add button   # ui8kit >= 3.6
 ```
 
 Post-install for server template engines (the CLI prints the exact commands from item `meta`; it never runs them and never edits `composer.json` / `go.mod`):
@@ -142,6 +155,7 @@ Post-install for server template engines (the CLI prints the exact commands from
   ```
   (`UI8Kit\\Latte\\` for latte). Twig: `$twig->addExtension(new \UI8Kit\Twig\TwigExtension())`.
 - **jinja2**: `pip install "Jinja2>=3.1,<4"`; `from ui8kit_jinja import environment` → `environment().get_template("ui/button/button.html.j2").render(p={...}, children=...)`.
+- **minijinja**: add `ui8kit_minijinja = { path = "crates/ui8kit" }` to `Cargo.toml` (minijinja 2.24+, `preserve_order`), then `ui8kit_minijinja::register(&mut env)` (Laravel Rust: `app.views().minijinja(ui8kit_minijinja::register)`) → `{% import "ui8kit.html" as ui %}{{ ui.button({'Variant': 'outline'}, children='Save') }}`.
 
 ### Commands and flags (ui8kit 3.2)
 

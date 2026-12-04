@@ -26,7 +26,7 @@ Select renders option children from Options, then manual children.
 
 ### Props
 
-| Canonical (templ, Jinja2) | React / Solid | HTML (Svelte, Vue, WC) | Type | Default | Kind | Description |
+| Canonical (templ, Jinja2, MiniJinja) | React / Solid | HTML (Svelte, Vue, WC) | Type | Default | Kind | Description |
 | --- | --- | --- | --- | --- | --- | --- |
 | `ID` | `id` | `id` | `string` | — | passthrough attr |  |
 | `Name` | `name` | `name` | `string` | — | passthrough attr |  |
@@ -38,7 +38,7 @@ Select renders option children from Options, then manual children.
 | `AriaInvalid` | `aria-invalid` | `aria-invalid` | `string` | — | passthrough attr |  |
 | `AriaDescribedBy` | `aria-describedby` | `aria-describedby` | `string` | — | passthrough attr |  |
 
-Also accepts: `class` (`className` in React), extra attributes (rest props in UI frameworks, `Attrs` in templ/Jinja2, `attrs` in Twig/Latte; caller wins), children.
+Also accepts: `class` (`className` in React), extra attributes (rest props in UI frameworks, `Attrs` in templ/Jinja2/MiniJinja, `attrs` in Twig/Latte; caller wins), children.
 
 ### Variants
 
@@ -46,7 +46,7 @@ _No variants: the primitive ships no visual classes; style it with token classes
 
 ### Children
 
-Accepts children (default slot / `children` / `{ children... }` / trusted HTML string in Twig, Latte, Jinja2 — see [runtimes](../runtimes/)). Void tags selected via `tag` render no children.
+Accepts children (default slot / `children` / `{ children... }` / trusted HTML string in Twig, Latte, Jinja2, MiniJinja — see [runtimes](../runtimes/)). Void tags selected via `tag` render no children.
 
 ### ARIA
 
@@ -64,10 +64,11 @@ Compose the part's classes without rendering it (custom root element, no asChild
 | Twig | `ui8kit_classes('selectClasses', { class: '…' })` |
 | Latte | `\UI8Kit\Latte\Classes::selectClasses(['class' => '…'])` |
 | Jinja2 | `select_classes(p)` |
+| MiniJinja | `select_classes(p)` (registered by `ui8kit_minijinja::register`) |
 
 ### Rendered DOM per state
 
-Canonical renderer output (children = `Content`); all 9 runtimes are parity-tested to produce this DOM.
+Canonical renderer output (children = `Content`); all 10 runtimes are parity-tested to produce this DOM.
 
 | State | Props | HTML |
 | --- | --- | --- |
@@ -162,19 +163,26 @@ import "github.com/ui8kit/codegen/generated/templ/ui/select" // package selectfi
 {% with p = {'Name': 'c', 'Value': 'b', 'Options': [{'Value': 'a', 'Label': 'A'}, {'Value': 'b', 'Label': 'B'}, {'Value': 'c', 'Label': 'C', 'Disabled': True}]}, children = 'Content' %}{% include 'ui/select/select.html.j2' %}{% endwith %}
 ```
 
+**MiniJinja (Rust)** ([runtime notes](../runtimes/minijinja.md))
+
+```jinja
+{% import 'ui8kit.html' as ui %}
+{{ ui.select({'Name': 'c', 'Value': 'b', 'Options': [{'Value': 'a', 'Label': 'A'}, {'Value': 'b', 'Label': 'B'}, {'Value': 'c', 'Label': 'C', 'Disabled': true}]}, children='Content') }}
+```
+
 ## SelectOption
 
 SelectOption renders a native option.
 
 ### Props
 
-| Canonical (templ, Jinja2) | React / Solid | HTML (Svelte, Vue, WC) | Type | Default | Kind | Description |
+| Canonical (templ, Jinja2, MiniJinja) | React / Solid | HTML (Svelte, Vue, WC) | Type | Default | Kind | Description |
 | --- | --- | --- | --- | --- | --- | --- |
 | `Value` | `value` | `value` | `string` | — | passthrough attr |  |
 | `Selected` | `selected` | `selected` | `boolean` | — | prop |  |
 | `Disabled` | `disabled` | `disabled` | `boolean` | — | prop |  |
 
-Also accepts: extra attributes (rest props in UI frameworks, `Attrs` in templ/Jinja2, `attrs` in Twig/Latte; caller wins), children.
+Also accepts: extra attributes (rest props in UI frameworks, `Attrs` in templ/Jinja2/MiniJinja, `attrs` in Twig/Latte; caller wins), children.
 
 ### Variants
 
@@ -182,7 +190,7 @@ _No variants: the primitive ships no visual classes; style it with token classes
 
 ### Children
 
-Accepts children (default slot / `children` / `{ children... }` / trusted HTML string in Twig, Latte, Jinja2 — see [runtimes](../runtimes/)). Void tags selected via `tag` render no children.
+Accepts children (default slot / `children` / `{ children... }` / trusted HTML string in Twig, Latte, Jinja2, MiniJinja — see [runtimes](../runtimes/)). Void tags selected via `tag` render no children.
 
 ### ARIA
 
@@ -190,7 +198,7 @@ Accepts children (default slot / `children` / `{ children... }` / trusted HTML s
 
 ### Rendered DOM per state
 
-Canonical renderer output (children = `Content`); all 9 runtimes are parity-tested to produce this DOM.
+Canonical renderer output (children = `Content`); all 10 runtimes are parity-tested to produce this DOM.
 
 | State | Props | HTML |
 | --- | --- | --- |
@@ -284,18 +292,25 @@ import "github.com/ui8kit/codegen/generated/templ/ui/select" // package selectfi
 {% with p = {'Value': 'b'}, children = 'Content' %}{% include 'ui/select/select-option.html.j2' %}{% endwith %}
 ```
 
+**MiniJinja (Rust)** ([runtime notes](../runtimes/minijinja.md))
+
+```jinja
+{% import 'ui8kit.html' as ui %}
+{{ ui.select_option({'Value': 'b'}, children='Content') }}
+```
+
 ## SelectOptGroup
 
 SelectOptGroup renders a native optgroup around option children.
 
 ### Props
 
-| Canonical (templ, Jinja2) | React / Solid | HTML (Svelte, Vue, WC) | Type | Default | Kind | Description |
+| Canonical (templ, Jinja2, MiniJinja) | React / Solid | HTML (Svelte, Vue, WC) | Type | Default | Kind | Description |
 | --- | --- | --- | --- | --- | --- | --- |
 | `Label` | `label` | `label` | `string` | — | passthrough attr |  |
 | `Disabled` | `disabled` | `disabled` | `boolean` | — | prop |  |
 
-Also accepts: extra attributes (rest props in UI frameworks, `Attrs` in templ/Jinja2, `attrs` in Twig/Latte; caller wins), children.
+Also accepts: extra attributes (rest props in UI frameworks, `Attrs` in templ/Jinja2/MiniJinja, `attrs` in Twig/Latte; caller wins), children.
 
 ### Variants
 
@@ -303,7 +318,7 @@ _No variants: the primitive ships no visual classes; style it with token classes
 
 ### Children
 
-Accepts children (default slot / `children` / `{ children... }` / trusted HTML string in Twig, Latte, Jinja2 — see [runtimes](../runtimes/)). Void tags selected via `tag` render no children.
+Accepts children (default slot / `children` / `{ children... }` / trusted HTML string in Twig, Latte, Jinja2, MiniJinja — see [runtimes](../runtimes/)). Void tags selected via `tag` render no children.
 
 ### ARIA
 
@@ -311,7 +326,7 @@ Accepts children (default slot / `children` / `{ children... }` / trusted HTML s
 
 ### Rendered DOM per state
 
-Canonical renderer output (children = `Content`); all 9 runtimes are parity-tested to produce this DOM.
+Canonical renderer output (children = `Content`); all 10 runtimes are parity-tested to produce this DOM.
 
 | State | Props | HTML |
 | --- | --- | --- |
@@ -400,6 +415,13 @@ import "github.com/ui8kit/codegen/generated/templ/ui/select" // package selectfi
 
 ```jinja
 {% with p = {'Disabled': True}, children = 'Content' %}{% include 'ui/select/select-opt-group.html.j2' %}{% endwith %}
+```
+
+**MiniJinja (Rust)** ([runtime notes](../runtimes/minijinja.md))
+
+```jinja
+{% import 'ui8kit.html' as ui %}
+{{ ui.select_opt_group({'Disabled': true}, children='Content') }}
 ```
 
 ---

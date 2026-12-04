@@ -9,7 +9,7 @@
  *    `<img src>` (not portable to Latte >= 3.1.9, which drops data: in src itself; the fixtures use https there).
  *    `srcset` is not a URL-checked attribute (forwarded as given).
  *
- * A missing toolchain (Go, PHP + Composer, Python + Jinja2) skips that runtime locally and fails with
+ * A missing toolchain (Go, PHP + Composer, Python + Jinja2, Rust) skips that runtime locally and fails with
  * UI8KIT_REQUIRE_ALL_RUNTIMES=1 (CI).
  */
 import { describe, expect, it } from "bun:test";
@@ -66,10 +66,11 @@ const missing: Partial<Record<Runtime, string>> = {
   ...(toolchains.templ ? {} : { templ: "Go" }),
   ...(toolchains.php ? {} : { twig: "PHP + Composer", latte: "PHP + Composer" }),
   ...(toolchains.jinja2 ? {} : { jinja2: "python3 + Jinja2" }),
+  ...(toolchains.minijinja ? {} : { minijinja: "cargo (Rust)" }),
 };
 const results = await renderEverywhere(CASES);
 
-describe("attribute rules: precedence, empty values, URLs (all 9 runtimes)", () => {
+describe("attribute rules: precedence, empty values, URLs (all 10 runtimes)", () => {
   CASES.forEach((c, i) => {
     describe(c.id, () => {
       it("canonical", () => expect(normalizeHtml(results[i]!.canonical!)).toEqual(normalizeHtml(c.expect)));

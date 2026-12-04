@@ -18,7 +18,7 @@ Dialog renders a native dialog element.
 
 ## Props
 
-| Canonical (templ, Jinja2) | React / Solid | HTML (Svelte, Vue, WC) | Type | Default | Kind | Description |
+| Canonical (templ, Jinja2, MiniJinja) | React / Solid | HTML (Svelte, Vue, WC) | Type | Default | Kind | Description |
 | --- | --- | --- | --- | --- | --- | --- |
 | `ID` | `id` | `id` | `string` | — | passthrough attr |  |
 | `Open` | `open` | `open` | `boolean` | — | prop | initial open state |
@@ -26,7 +26,7 @@ Dialog renders a native dialog element.
 | `AriaDescribedBy` | `aria-describedby` | `aria-describedby` | `string` | — | passthrough attr |  |
 | `AriaLabel` | `aria-label` | `aria-label` | `string` | — | passthrough attr |  |
 
-Also accepts: `class` (`className` in React), extra attributes (rest props in UI frameworks, `Attrs` in templ/Jinja2, `attrs` in Twig/Latte; caller wins), children.
+Also accepts: `class` (`className` in React), extra attributes (rest props in UI frameworks, `Attrs` in templ/Jinja2/MiniJinja, `attrs` in Twig/Latte; caller wins), children.
 
 ## Variants
 
@@ -34,7 +34,7 @@ _No variants: the primitive ships no visual classes; style it with token classes
 
 ## Children
 
-Accepts children (default slot / `children` / `{ children... }` / trusted HTML string in Twig, Latte, Jinja2 — see [runtimes](../runtimes/)). Void tags selected via `tag` render no children.
+Accepts children (default slot / `children` / `{ children... }` / trusted HTML string in Twig, Latte, Jinja2, MiniJinja — see [runtimes](../runtimes/)). Void tags selected via `tag` render no children.
 
 ## ARIA
 
@@ -52,10 +52,11 @@ Compose the part's classes without rendering it (custom root element, no asChild
 | Twig | `ui8kit_classes('dialogClasses', { class: '…' })` |
 | Latte | `\UI8Kit\Latte\Classes::dialogClasses(['class' => '…'])` |
 | Jinja2 | `dialog_classes(p)` |
+| MiniJinja | `dialog_classes(p)` (registered by `ui8kit_minijinja::register`) |
 
 ## Rendered DOM per state
 
-Canonical renderer output (children = `Content`); all 9 runtimes are parity-tested to produce this DOM.
+Canonical renderer output (children = `Content`); all 10 runtimes are parity-tested to produce this DOM.
 
 | State | Props | HTML |
 | --- | --- | --- |
@@ -144,6 +145,13 @@ import "github.com/ui8kit/codegen/generated/templ/ui/dialog"
 
 ```jinja
 {% with p = {'Open': True, 'ID': 'd', 'AriaLabelledBy': 't', 'AriaDescribedBy': 'desc'}, children = 'Content' %}{% include 'ui/dialog/dialog.html.j2' %}{% endwith %}
+```
+
+**MiniJinja (Rust)** ([runtime notes](../runtimes/minijinja.md))
+
+```jinja
+{% import 'ui8kit.html' as ui %}
+{{ ui.dialog({'Open': true, 'ID': 'd', 'AriaLabelledBy': 't', 'AriaDescribedBy': 'desc'}, children='Content') }}
 ```
 
 ---

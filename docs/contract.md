@@ -7,13 +7,13 @@ see the spacing note).
 ## DOM parity
 
 - One spec (`bricks/<name>/<name>.def.ts`) → one canonical renderer (`src/domain/render.ts`) →
-  9 targets. For every part and every fixture state (defaults, showcase fixtures, every enum value,
+  10 targets. For every part and every fixture state (defaults, showcase fixtures, every enum value,
   every boolean) each target's **normalized DOM** must equal the canonical output (`bun test`:
-  `parity*.test.ts`; templ/Twig/Latte/Jinja2 run their real engines, required in CI via
+  `parity*.test.ts`; templ/Twig/Latte/Jinja2/MiniJinja run their real engines, required in CI via
   `UI8KIT_REQUIRE_ALL_RUNTIMES=1`).
 - Normalization ignores incidental differences only: attribute order, self-closing syntax,
   framework comment markers, class order after a tailwind-merge pass.
-- Doc snippets in `primitives/*.md` are executed verbatim in all 9 targets (`tests/docs.test.ts`).
+- Doc snippets in `primitives/*.md` are executed verbatim in all 10 targets (`tests/docs.test.ts`).
 - Class merge order is fixed: recipe base → variant classes → static base → extra expressions →
   state classes → caller `class` (Tailwind-conflict aware).
 - Extra attributes (rest / `Attrs` / `attrs`) win over the primitive's own attribute of the same name in every
@@ -28,7 +28,7 @@ As in the v0.1.0 contract: the anchor keeps `href` and gets `aria-disabled="true
 
 ## Attributes: precedence, empty values, URLs
 
-One rule set, identical DOM in all 9 targets (`tests/parity.attrs.test.ts` renders every case in every real engine
+One rule set, identical DOM in all 10 targets (`tests/parity.attrs.test.ts` renders every case in every real engine
 against explicit expected HTML). Since 3.3.0.
 
 1. **Precedence.** A key in the caller's extra attributes (JS rest props / `Attrs` / `attrs`) replaces the primitive's
@@ -45,7 +45,7 @@ against explicit expected HTML). Since 3.3.0.
    `<option value="">` placeholder). Undeclared extra attributes (`data-*`, …) keep an explicit `""`.
    `href=""` is not an exception: an empty link target would point at the current page; the anchor renders without
    `href` (Button with a blank `Href` renders a `<button>`).
-   Server signatures: Twig `x ?? null`, Latte `?string $x = null`, Jinja2 `p['X']`, templ `Value *string` (other
+   Server signatures: Twig `x ?? null`, Latte `?string $x = null`, Jinja2/MiniJinja `p['X']`, templ `Value *string` (other
    templ strings: `""` = unset).
 3. **URLs.** `href`, `src`, `action`, `formaction`, `poster`, `cite`, `background`, `xlink:href` with a `javascript:`,
    `vbscript:` or `data:` scheme (case and ASCII control/whitespace ignored) are omitted. **Only `<img src>`** (Image)
@@ -86,13 +86,13 @@ themselves carry no spacing. Brand kits may define their own scale (and may drop
 ## Icons
 
 Use Lucide icons as children of `Icon` (`lucide-react`, `lucide-vue-next`, `@lucide/svelte`,
-`lucide-solid`, `lucide` for WC; inline Lucide SVG markup for templ/Twig/Latte/Jinja2). Size via
+`lucide-solid`, `lucide` for WC; inline Lucide SVG markup for templ/Twig/Latte/Jinja2/MiniJinja). Size via
 `Icon` `size`; give `label` when the icon carries meaning.
 
 ## Children are trusted
 
 Server template engines print children raw (templ `{ children... }`, Twig `|raw`, Latte `|noescape`,
-Jinja2 `|safe`). Never route user input into children (XSS).
+Jinja2/MiniJinja `|safe`). Never route user input into children (XSS).
 
 ## No asChild outside React
 

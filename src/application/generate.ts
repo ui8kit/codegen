@@ -18,6 +18,15 @@ import { VueEmitter } from "../emitters/vue";
 import { WebComponentEmitter } from "../emitters/webcomponent";
 import { emitGoMod, emitGoParityHarness, emitGoTags, TemplEmitter } from "../emitters/templ";
 import { emitJinjaClasses, Jinja2Emitter, JINJA2_REQUIREMENT } from "../emitters/jinja2";
+import {
+  emitMiniJinjaCargoToml,
+  emitMiniJinjaClasses,
+  emitMiniJinjaParity,
+  emitMiniJinjaRecipes,
+  emitMiniJinjaBuildRs,
+  emitMiniJinjaWrapper,
+} from "../emitters/minijinja";
+import { SPEC_VERSION } from "./specs";
 import { TwigEmitter } from "../emitters/twig";
 import { LatteEmitter } from "../emitters/latte";
 import {
@@ -30,7 +39,7 @@ import {
   type PhpRuntime,
 } from "../emitters/php-common";
 
-export type RuntimeName = "react" | "svelte" | "vue" | "solid" | "webcomponent" | "templ" | "jinja2" | "twig" | "latte";
+export type RuntimeName = "react" | "svelte" | "vue" | "solid" | "webcomponent" | "templ" | "jinja2" | "twig" | "latte" | "minijinja";
 
 /** Runtimes that consume the shared TypeScript layer (`ui/*.shared.ts`, `utils/*.ts`). */
 export const TS_RUNTIMES: RuntimeName[] = ["react", "svelte", "vue", "solid", "webcomponent"];
@@ -50,7 +59,7 @@ export interface GenerateOptions {
 }
 
 const PACKAGE_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-export const ALL_RUNTIMES: RuntimeName[] = ["react", "svelte", "vue", "solid", "webcomponent", "templ", "jinja2", "twig", "latte"];
+export const ALL_RUNTIMES: RuntimeName[] = ["react", "svelte", "vue", "solid", "webcomponent", "templ", "jinja2", "twig", "latte", "minijinja"];
 
 export async function generateFiles(
   bricks: BrickDef[],
@@ -69,6 +78,7 @@ export async function generateFiles(
   if (runtimes.includes("jinja2")) emitters.push(new Jinja2Emitter());
   if (runtimes.includes("twig")) emitters.push(new TwigEmitter());
   if (runtimes.includes("latte")) emitters.push(new LatteEmitter());
+  if (runtimes.includes("minijinja")) emitters.push(new Jinja2Emitter("minijinja"));
 
   const files: GeneratedFile[] = [];
   const emitTs = runtimes.some((r) => TS_RUNTIMES.includes(r));
@@ -96,6 +106,7 @@ export async function generateFiles(
   files.push(...(await runtimeSupportFiles(runtimes, options.cn ?? "merge")));
   if (runtimes.includes("templ")) files.push(...(await templSupportFiles(bricks)));
   if (runtimes.includes("jinja2")) files.push(...(await jinja2SupportFiles(bricks)));
+  if (runtimes.includes("minijinja")) files.push(...(await minijinjaSupportFiles(bricks)));
   for (const php of ["twig", "latte"] as const) {
     if (runtimes.includes(php)) files.push(...(await phpSupportFiles(bricks, php)));
   }
@@ -169,6 +180,24 @@ async function jinja2SupportFiles(bricks: BrickDef[]): Promise<GeneratedFile[]> 
   }
   files.push(emitJinjaClasses(bricks));
   files.push({ path: "jinja2/requirements.txt", contents: `# ${BANNER}\n${JINJA2_REQUIREMENT}\n` });
+  return files;
+}
+
+/** The Rust crate `ui8kit_minijinja` under `minijinja/`: runtime/rust/*.rs, classes/recipes/templates tables, the macro wrapper, the parity harness. */
+async function minijinjaSupportFiles(bricks: BrickDef[]): Promise<GeneratedFile[]> {
+  const rsDir = join(PACKAGE_ROOT, "runtime", "rust");
+  const files: GeneratedFile[] = [];
+  for (const name of (await readdir(rsDir)).sort()) {
+    if (name.endsWith(".rs")) files.push({ path: `minijinja/src/${name}`, contents: `// ${BANNER}\n${await readFile(join(rsDir, name), "utf8")}` });
+  }
+  files.push(
+    emitMiniJinjaCargoToml(SPEC_VERSION),
+    emitMiniJinjaClasses(bricks),
+    emitMiniJinjaRecipes(bricks),
+    emitMiniJinjaBuildRs(),
+    emitMiniJinjaWrapper(bricks),
+    ...emitMiniJinjaParity()
+  );
   return files;
 }
 

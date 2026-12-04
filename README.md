@@ -11,26 +11,28 @@
 <!-- ui8kit-ecosystem:end -->
 
 Spec-driven code generator for **style-agnostic HTML primitives**. Each primitive is defined once
-as a typed render contract (`bricks/<name>/<name>.def.ts`); emitters print it into nine
+as a typed render contract (`bricks/<name>/<name>.def.ts`); emitters print it into ten
 targets, and parity tests prove every target renders the same DOM/ARIA as the canonical renderer.
 
-**One system, 9 platforms** — 9 targets: 5 UI frameworks and 4 server-side template engines.
+**One system, 10 platforms** — 10 targets: 5 UI frameworks and 5 server-side template engines.
 
 - UI frameworks: **React 19 · Vue 3 · Svelte 5 · SolidJS · Web Components** (vanilla, light DOM).
 - Server-side template engines: **Go [templ](https://templ.guide)** · **[Twig](https://twig.symfony.com)** (PHP) ·
-  **[Latte](https://latte.nette.org)** (PHP) · **[Jinja2](https://jinja.palletsprojects.com)** (Python).
+  **[Latte](https://latte.nette.org)** (PHP) · **[Jinja2](https://jinja.palletsprojects.com)** (Python) ·
+  **[MiniJinja](https://docs.rs/minijinja)** (Rust, incl. Laravel Rust).
 
 ## Terminology
 
 - **Target** (render target) — one output that codegen emits and the parity suites check: a UI framework or a
   server-side template engine. "Target" is the umbrella term for the whole set.
-- Why not "runtime": templ, Twig, Latte and Jinja2 are server-side template engines, not runtimes (they run inside
-  Go, PHP or Python).
-- Why not "framework": the set includes Web Components (a platform standard) and four template engines.
-- The split is **5 + 4**: 5 UI frameworks (React, Vue 3, Svelte 5, SolidJS, Web Components) and 4 server-side
-  template engines (templ, Twig, Latte, Jinja2). Twig and Latte are separate targets.
-- Tagline: **One system, 9 platforms.**
-- По-русски: «9 targets: 5 UI-фреймворков и 4 серверных шаблонизатора»; на лендинге — «одна система, 9 платформ».
+- Why not "runtime": templ, Twig, Latte, Jinja2 and MiniJinja are server-side template engines, not runtimes (they
+  run inside Go, PHP, Python or Rust).
+- Why not "framework": the set includes Web Components (a platform standard) and five template engines.
+- The split is **5 + 5**: 5 UI frameworks (React, Vue 3, Svelte 5, SolidJS, Web Components) and 5 server-side
+  template engines (templ, Twig, Latte, Jinja2, MiniJinja). Twig and Latte are separate targets; so are Jinja2 and
+  MiniJinja (same template dialect, different engine and helpers).
+- Tagline: **One system, 10 platforms.**
+- По-русски: «10 targets: 5 UI-фреймворков и 5 серверных шаблонизаторов»; на лендинге — «одна система, 10 платформ».
 
 Code identifiers and CLI flags keep their names (`--runtimes`, `runtime/`, `r/<runtime>/`,
 `UI8KIT_REQUIRE_ALL_RUNTIMES`, `docs/runtimes/`).
@@ -63,7 +65,7 @@ bun install
 bun run generate          # writes generated/ (all targets + specs.json)
 bun run build:specs       # writes specs/primitives.json (registry-facing JSON spec)
 bun run docs              # regenerate docs/primitives/*.md from the spec
-bun run verify            # check + docs:check + tsc + typecheck:generated + all tests (parity ×9 targets)
+bun run verify            # check + docs:check + tsc + typecheck:generated + all tests (parity ×10 targets)
 ```
 
 `generate --runtimes react,svelte,vue,solid,webcomponent,templ` limits the output.
@@ -145,6 +147,28 @@ Parity: `tests/parity.jinja2.test.ts` renders every part with real Python Jinja2
 renderer. Without python3 + Jinja2 the suite is skipped locally; with
 `UI8KIT_REQUIRE_ALL_RUNTIMES=1` (CI) it fails.
 
+### MiniJinja (Rust)
+
+`generated/minijinja/` is the local Rust crate `ui8kit_minijinja` (no crates.io package): the Jinja2 templates as
+`ui/<brick>/<part>.html`, the macro wrapper `ui8kit.html` (`(p={}, children='')` per part), and Rust helpers
+(`runtime/rust/`: `ui_*` functions taking `Value`, a `cn_merge` port, `attr_html` returning `Value::from_safe_string`).
+Requires `minijinja` 2.24+ with `preserve_order`; works with HTML auto-escape and `UndefinedBehavior::SemiStrict`
+(Laravel Rust):
+
+```rust
+ui8kit_minijinja::register(&mut env); // Laravel Rust: app.views().minijinja(ui8kit_minijinja::register)
+env.get_template("ui/button/button.html")?.render(minijinja::context! { p => minijinja::context! { AriaLabel => "Save" } })?;
+```
+
+```jinja
+{% import "ui8kit.html" as ui %}
+{% call ui.button({'Variant': 'outline'}) %}Save{% endcall %}
+```
+
+Parity: `tests/parity.minijinja.test.ts` runs the real engine (`generated/minijinja/parity`, `cargo run`) and compares
+every case with React SSR, the canonical renderer and Python Jinja2. Without cargo the suite is skipped locally; with
+`UI8KIT_REQUIRE_ALL_RUNTIMES=1` (CI) it fails. Details: [docs/runtimes/minijinja.md](docs/runtimes/minijinja.md).
+
 ### Twig and Latte (PHP)
 
 `generated/twig/` and `generated/latte/` are Composer packages (`twig/twig ^3`, `latte/latte ^3`,
@@ -222,6 +246,7 @@ npx ui8kit@3 init --yes --framework templ  --dir internal  && npx ui8kit@3 add b
 npx ui8kit@3 init --yes --framework twig   --dir templates && npx ui8kit@3 add button
 npx ui8kit@3 init --yes --framework latte  --dir templates && npx ui8kit@3 add button
 npx ui8kit@3 init --yes --framework jinja2 --dir templates && npx ui8kit@3 add button
+npx ui8kit@3 init --yes --framework minijinja --dir crates/ui8kit && npx ui8kit@3 add button   # ui8kit >= 3.6
 ```
 
 Post-install for server template engines (the CLI prints the exact commands from item `meta`; it never runs them and never edits `composer.json` / `go.mod`):
@@ -233,6 +258,7 @@ Post-install for server template engines (the CLI prints the exact commands from
   ```
   (`UI8Kit\\Latte\\` for latte). Twig: `$twig->addExtension(new \UI8Kit\Twig\TwigExtension())`.
 - **jinja2**: `pip install "Jinja2>=3.1,<4"`; `from ui8kit_jinja import environment` → `environment().get_template("ui/button/button.html.j2").render(p={...}, children=...)`.
+- **minijinja**: add `ui8kit_minijinja = { path = "crates/ui8kit" }` to `Cargo.toml` (minijinja 2.24+, `preserve_order`), then `ui8kit_minijinja::register(&mut env)` (Laravel Rust: `app.views().minijinja(ui8kit_minijinja::register)`) → `{% import "ui8kit.html" as ui %}{{ ui.button({'Variant': 'outline'}, children='Save') }}`.
 
 ### Commands and flags (ui8kit 3.2)
 

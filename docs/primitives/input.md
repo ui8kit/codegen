@@ -18,7 +18,7 @@ Input renders a native input element (default type text).
 
 ## Props
 
-| Canonical (templ, Jinja2) | React / Solid | HTML (Svelte, Vue, WC) | Type | Default | Kind | Description |
+| Canonical (templ, Jinja2, MiniJinja) | React / Solid | HTML (Svelte, Vue, WC) | Type | Default | Kind | Description |
 | --- | --- | --- | --- | --- | --- | --- |
 | `Type` | `type` | `type` | `"text" \| "email" \| "password" \| "search" \| "tel" \| "url" \| "number" \| "range" \| "date" \| "datetime-local" \| "month" \| "week" \| "time" \| "color" \| "file" \| "hidden"` | — | prop | input type (default text) |
 | `ID` | `id` | `id` | `string` | — | passthrough attr |  |
@@ -34,7 +34,7 @@ Input renders a native input element (default type text).
 | `AriaInvalid` | `aria-invalid` | `aria-invalid` | `string` | — | passthrough attr |  |
 | `AriaDescribedBy` | `aria-describedby` | `aria-describedby` | `string` | — | passthrough attr |  |
 
-Also accepts: `class` (`className` in React), extra attributes (rest props in UI frameworks, `Attrs` in templ/Jinja2, `attrs` in Twig/Latte; caller wins).
+Also accepts: `class` (`className` in React), extra attributes (rest props in UI frameworks, `Attrs` in templ/Jinja2/MiniJinja, `attrs` in Twig/Latte; caller wins).
 
 ## Variants
 
@@ -60,10 +60,11 @@ Compose the part's classes without rendering it (custom root element, no asChild
 | Twig | `ui8kit_classes('inputClasses', { class: '…' })` |
 | Latte | `\UI8Kit\Latte\Classes::inputClasses(['class' => '…'])` |
 | Jinja2 | `input_classes(p)` |
+| MiniJinja | `input_classes(p)` (registered by `ui8kit_minijinja::register`) |
 
 ## Rendered DOM per state
 
-Canonical renderer output (children = `Content`); all 9 runtimes are parity-tested to produce this DOM.
+Canonical renderer output (children = `Content`); all 10 runtimes are parity-tested to produce this DOM.
 
 | State | Props | HTML |
 | --- | --- | --- |
@@ -169,6 +170,13 @@ import "github.com/ui8kit/codegen/generated/templ/ui/input"
 
 ```jinja
 {% with p = {'Type': 'email', 'Name': 'email', 'Placeholder': 'you@example.com', 'Required': True} %}{% include 'ui/input/input.html.j2' %}{% endwith %}
+```
+
+**MiniJinja (Rust)** ([runtime notes](../runtimes/minijinja.md))
+
+```jinja
+{% import 'ui8kit.html' as ui %}
+{{ ui.input({'Type': 'email', 'Name': 'email', 'Placeholder': 'you@example.com', 'Required': true}) }}
 ```
 
 ---

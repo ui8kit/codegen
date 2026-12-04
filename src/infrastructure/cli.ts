@@ -2,7 +2,7 @@
 /**
  * ui8kit-codegen CLI.
  *
- *   generate [--out <dir>] [--runtimes react,svelte,vue,solid,webcomponent,templ,jinja2,twig,latte] [--cn merge|join]
+ *   generate [--out <dir>] [--runtimes react,svelte,vue,solid,webcomponent,templ,jinja2,twig,latte,minijinja] [--cn merge|join]
  *                                          --cn join: utils/cn.ts without tailwind-merge (catalog builds; default merge)
  *   specs [--out <file>]                   write the JSON spec export (specs.json)
  *   check                                  validate all brick definitions

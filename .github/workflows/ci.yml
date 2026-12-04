@@ -30,5 +30,20 @@ jobs:
           php-version: "8.3"
           tools: composer:v2
           coverage: none
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target/minijinja
+          key: cargo-${{ runner.os }}-${{ hashFiles('runtime/rust/**', 'src/emitters/minijinja.ts') }}
+          restore-keys: cargo-${{ runner.os }}-
       - run: bun install --frozen-lockfile
       - run: bun run verify
+      - name: Clippy (generated MiniJinja crate)
+        run: cargo clippy --manifest-path generated/minijinja/parity/Cargo.toml --all-targets -- -D warnings
+        env:
+          CARGO_TARGET_DIR: target/minijinja

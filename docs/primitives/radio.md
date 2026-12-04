@@ -18,7 +18,7 @@ Radio renders input[type=radio].
 
 ## Props
 
-| Canonical (templ, Jinja2) | React / Solid | HTML (Svelte, Vue, WC) | Type | Default | Kind | Description |
+| Canonical (templ, Jinja2, MiniJinja) | React / Solid | HTML (Svelte, Vue, WC) | Type | Default | Kind | Description |
 | --- | --- | --- | --- | --- | --- | --- |
 | `ID` | `id` | `id` | `string` | — | passthrough attr |  |
 | `Name` | `name` | `name` | `string` | — | passthrough attr |  |
@@ -29,7 +29,7 @@ Radio renders input[type=radio].
 | `AriaInvalid` | `aria-invalid` | `aria-invalid` | `string` | — | passthrough attr |  |
 | `AriaDescribedBy` | `aria-describedby` | `aria-describedby` | `string` | — | passthrough attr |  |
 
-Also accepts: `class` (`className` in React), extra attributes (rest props in UI frameworks, `Attrs` in templ/Jinja2, `attrs` in Twig/Latte; caller wins).
+Also accepts: `class` (`className` in React), extra attributes (rest props in UI frameworks, `Attrs` in templ/Jinja2/MiniJinja, `attrs` in Twig/Latte; caller wins).
 
 ## Variants
 
@@ -55,10 +55,11 @@ Compose the part's classes without rendering it (custom root element, no asChild
 | Twig | `ui8kit_classes('radioClasses', { class: '…' })` |
 | Latte | `\UI8Kit\Latte\Classes::radioClasses(['class' => '…'])` |
 | Jinja2 | `radio_classes(p)` |
+| MiniJinja | `radio_classes(p)` (registered by `ui8kit_minijinja::register`) |
 
 ## Rendered DOM per state
 
-Canonical renderer output (children = `Content`); all 9 runtimes are parity-tested to produce this DOM.
+Canonical renderer output (children = `Content`); all 10 runtimes are parity-tested to produce this DOM.
 
 | State | Props | HTML |
 | --- | --- | --- |
@@ -147,6 +148,13 @@ import "github.com/ui8kit/codegen/generated/templ/ui/radio"
 
 ```jinja
 {% with p = {'Name': 'r', 'Value': 'a', 'Checked': True} %}{% include 'ui/radio/radio.html.j2' %}{% endwith %}
+```
+
+**MiniJinja (Rust)** ([runtime notes](../runtimes/minijinja.md))
+
+```jinja
+{% import 'ui8kit.html' as ui %}
+{{ ui.radio({'Name': 'r', 'Value': 'a', 'Checked': true}) }}
 ```
 
 ---

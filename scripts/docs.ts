@@ -27,7 +27,7 @@ import { renderPart } from "../src/domain/render";
 import { VOID_TAGS } from "../src/domain/tags";
 import { htmlPropName, reactPropName } from "../src/domain/naming";
 import { goPackageOf } from "../src/emitters/templ";
-import { jinjaTemplateOf } from "../src/emitters/jinja2";
+import { jinjaMacroOf, jinjaTemplateOf } from "../src/emitters/jinja2";
 import { phpItemKey, phpParamName } from "../src/emitters/php-common";
 import { showcaseCases } from "../tests/support/fixtures";
 import {
@@ -147,6 +147,15 @@ const pyLit = (v: unknown): string => {
     return `{${Object.entries(v).map(([k, x]) => `'${k}': ${pyLit(x)}`).join(", ")}}`;
   return typeof v === "string" ? `'${v.replace(/'/g, "\\'")}'` : String(v);
 };
+/** Jinja literal valid in MiniJinja (lowercase true/false). */
+const mjLit = (v: unknown): string => {
+  if (v === true) return "true";
+  if (v === false) return "false";
+  if (Array.isArray(v)) return `[${v.map(mjLit).join(", ")}]`;
+  if (v && typeof v === "object")
+    return `{${Object.entries(v).map(([k, x]) => `'${k}': ${mjLit(x)}`).join(", ")}}`;
+  return typeof v === "string" ? `'${v.replace(/'/g, "\\'")}'` : String(v);
+};
 const phpLit = (v: unknown, latte: boolean): string => {
   if (Array.isArray(v)) return `[${v.map((x) => phpLit(x, latte)).join(", ")}]`;
   if (v && typeof v === "object") {
@@ -219,12 +228,13 @@ function snippets(brick: BrickDef, part: PartDef, props: CanonicalProps): Array<
     ["twig", "twig", `{% include '${brick.dir}/${name}.html.twig' with { ${twigParams.join(", ")} } only %}`.replace("with {  } only", "only")],
     ["latte", "latte", `{include '${brick.dir}/${name}.latte'${latteParams.length ? ", " + latteParams.join(", ") : ""}}`],
     ["jinja2", "jinja", `{% with p = ${pyLit(props)}${kids ? `, children = '${CHILD}'` : ""} %}{% include '${jinjaTemplateOf(brick, part)}' %}{% endwith %}`],
+    ["minijinja", "jinja", `{% import 'ui8kit.html' as ui %}\n{{ ui.${jinjaMacroOf(part)}(${mjLit(props)}${kids ? `, children='${CHILD}'` : ""}) }}`],
   ];
 }
 
 const RUNTIME_TITLE: Record<string, string> = {
   react: "React", vue: "Vue 3", svelte: "Svelte 5", solid: "SolidJS", webcomponent: "Web Components",
-  templ: "Go templ", twig: "Twig", latte: "Latte", jinja2: "Jinja2",
+  templ: "Go templ", twig: "Twig", latte: "Latte", jinja2: "Jinja2", minijinja: "MiniJinja (Rust)",
 };
 
 // ---------------------------------------------------------------------------
@@ -239,7 +249,7 @@ function propsTable(brick: BrickDef, part: PartDef): string {
   });
   if (rows.length === 0) return "_No typed props (only class / attrs / children)._";
   return [
-    "| Canonical (templ, Jinja2) | React / Solid | HTML (Svelte, Vue, WC) | Type | Default | Kind | Description |",
+    "| Canonical (templ, Jinja2, MiniJinja) | React / Solid | HTML (Svelte, Vue, WC) | Type | Default | Kind | Description |",
     "| --- | --- | --- | --- | --- | --- | --- |",
     ...rows,
   ].join("\n");
@@ -272,7 +282,7 @@ function partSection(brick: BrickDef, part: PartDef, multi: boolean): string {
   out.push(
     `Also accepts: ${[
       acceptsClass(part) ? "`class` (`className` in React)" : null,
-      acceptsAttrs(part) ? "extra attributes (rest props in UI frameworks, `Attrs` in templ/Jinja2, `attrs` in Twig/Latte; caller wins)" : null,
+      acceptsAttrs(part) ? "extra attributes (rest props in UI frameworks, `Attrs` in templ/Jinja2/MiniJinja, `attrs` in Twig/Latte; caller wins)" : null,
       hasChildren(part) ? "children" : null,
     ].filter(Boolean).join(", ") || "nothing else"}.`,
     ""
@@ -281,7 +291,7 @@ function partSection(brick: BrickDef, part: PartDef, multi: boolean): string {
   out.push(`${h} Children`, "");
   out.push(
     hasChildren(part)
-      ? "Accepts children (default slot / `children` / `{ children... }` / trusted HTML string in Twig, Latte, Jinja2 — see [runtimes](../runtimes/)). Void tags selected via `tag` render no children."
+      ? "Accepts children (default slot / `children` / `{ children... }` / trusted HTML string in Twig, Latte, Jinja2, MiniJinja — see [runtimes](../runtimes/)). Void tags selected via `tag` render no children."
       : "Void / self-contained element: children are not accepted.",
     ""
   );
@@ -304,13 +314,14 @@ function partSection(brick: BrickDef, part: PartDef, multi: boolean): string {
       `| Twig | ${code(`ui8kit_classes('${camel(part.name)}Classes', { class: '…' })`)} |`,
       `| Latte | ${code(`\\UI8Kit\\Latte\\Classes::${camel(part.name)}Classes(['class' => '…'])`)} |`,
       `| Jinja2 | ${code(`${snake(part.name)}_classes(p)`)} |`,
+      `| MiniJinja | ${code(`${snake(part.name)}_classes(p)`)} (registered by \`ui8kit_minijinja::register\`) |`,
       ""
     );
     if (part.asChild) out.push("React additionally supports `asChild` (merges props onto the single child via [Slot](slot.md)).", "");
   }
   out.push(`${h} Rendered DOM per state`, "");
   out.push(
-    `Canonical renderer output (children = ${code(CHILD)}); all 9 runtimes are parity-tested to produce this DOM.`,
+    `Canonical renderer output (children = ${code(CHILD)}); all 10 runtimes are parity-tested to produce this DOM.`,
     "",
     "| State | Props | HTML |",
     "| --- | --- | --- |"

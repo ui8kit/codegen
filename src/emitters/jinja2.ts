@@ -30,12 +30,26 @@ import { neverEmptyString } from "./ts-common";
 
 export const JINJA2_REQUIREMENT = "Jinja2>=3.1,<4";
 
+/**
+ * Dialect of the Jinja-family output. `jinja2`: Python Jinja2 (`generated/jinja2/`, `.html.j2`, helpers in the Python
+ * package `ui8kit_jinja`). `minijinja`: MiniJinja for Rust (`generated/minijinja/`, `.html` — the extension Laravel
+ * Rust's view finder and MiniJinja's HTML auto-escape both expect; helpers in the Rust crate `ui8kit_minijinja`).
+ * The template bodies are the same: the shared subset of both engines (no Python methods, no bare bool/none printing,
+ * no macro kwargs, every helper call positional).
+ */
+export type JinjaDialect = "jinja2" | "minijinja";
+const DIALECT_TITLE: Record<JinjaDialect, string> = { jinja2: "Jinja2", minijinja: "MiniJinja" };
+const TEMPLATE_EXT: Record<JinjaDialect, string> = { jinja2: ".html.j2", minijinja: ".html" };
+
 const ind = (s: string) => indent(s, 1, "  ");
 const kebab = (name: string) => name.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
 const snake = (name: string) => name.replace(/([a-z0-9])([A-Z])/g, "$1_$2").toLowerCase();
 
-/** Template path of a part, relative to `generated/jinja2/`. */
-export const jinjaTemplateOf = (brick: BrickDef, part: PartDef) => `ui/${brick.dir}/${kebab(part.name)}.html.j2`;
+/** Template path (and MiniJinja template name) of a part, relative to `generated/<dialect>/`. */
+export const jinjaTemplateOf = (brick: BrickDef, part: PartDef, dialect: JinjaDialect = "jinja2") =>
+  `ui/${brick.dir}/${kebab(part.name)}${TEMPLATE_EXT[dialect]}`;
+/** Macro name of a part in the MiniJinja wrapper `ui8kit.html` (`CardHeader` → `card_header`). */
+export const jinjaMacroOf = (part: PartDef) => snake(part.name);
 /** Name of the classes global of a part (`ButtonPlain` → `button_plain_classes`). */
 export const jinjaClassesOf = (part: PartDef) => `${snake(part.name)}_classes`;
 
@@ -173,9 +187,15 @@ function classExpr(spec: ClassSpec, ctx: Ctx): string {
 }
 
 export class Jinja2Emitter implements Emitter {
-  readonly runtime = "jinja2" as const;
+  readonly runtime: JinjaDialect;
+
+  constructor(dialect: JinjaDialect = "jinja2") {
+    this.runtime = dialect;
+  }
 
   emit(brick: BrickDef): GeneratedFile[] {
+    const d = this.runtime;
+    const title = DIALECT_TITLE[d];
     const files: GeneratedFile[] = [];
     for (const part of brick.parts) {
       const ctx: Ctx = { env: makeEnv(brick, part), brick, part, counter: { n: 0 } };
@@ -189,11 +209,11 @@ export class Jinja2Emitter implements Emitter {
         (part.props.some((p) => p.type === "children")
           ? `    children: TRUSTED HTML printed with |safe — never pass unescaped user input.\n`
           : "") +
-        (part.classes ? `    Classes without rendering: ${jinjaClassesOf(part)}(p) (no asChild in Jinja2). -#}\n` : `-#}\n`);
-      files.push({ path: `jinja2/${jinjaTemplateOf(brick, part)}`, contents: header + printNode(part.render, ctx) + "\n" });
+        (part.classes ? `    Classes without rendering: ${jinjaClassesOf(part)}(p) (no asChild in ${title}). -#}\n` : `-#}\n`);
+      files.push({ path: `${d}/${jinjaTemplateOf(brick, part, d)}`, contents: header + printNode(part.render, ctx) + "\n" });
     }
     for (const [id, file] of Object.entries(brick.recipeFiles)) {
-      files.push({ path: `jinja2/ui/${brick.dir}/${file}`, contents: JSON.stringify(brick.recipes[id], null, 2) + "\n" });
+      files.push({ path: `${d}/ui/${brick.dir}/${file}`, contents: JSON.stringify(brick.recipes[id], null, 2) + "\n" });
     }
     return files;
   }
@@ -310,15 +330,21 @@ function printAttr(attr: AttrSpec, ctx: Ctx, tag?: string, blank: string[] = [])
 }
 
 /** `ui8kit_jinja/classes.py`: the Jinja expression of every part's classes contract. */
-export function emitJinjaClasses(bricks: BrickDef[]): GeneratedFile {
-  const lines: string[] = [];
+/** `[<name>_classes, Jinja expression over p]` of every part with a classes contract (shared by both dialects). */
+export function jinjaClassExpressions(bricks: BrickDef[]): Array<[string, string]> {
+  const out: Array<[string, string]> = [];
   for (const brick of bricks) {
     for (const part of brick.parts) {
       if (!part.classes) continue;
       const ctx: Ctx = { env: makeEnv(brick, part), brick, part, counter: { n: 0 } };
-      lines.push(`    ${JSON.stringify(jinjaClassesOf(part))}: ${JSON.stringify(classExpr(part.classes, ctx))},`);
+      out.push([jinjaClassesOf(part), classExpr(part.classes, ctx)]);
     }
   }
+  return out;
+}
+
+export function emitJinjaClasses(bricks: BrickDef[]): GeneratedFile {
+  const lines = jinjaClassExpressions(bricks).map(([name, expr]) => `    ${JSON.stringify(name)}: ${JSON.stringify(expr)},`);
   const contents = `# ${BANNER}
 """Classes contract of every part as a Jinja expression over \`p\`.
 

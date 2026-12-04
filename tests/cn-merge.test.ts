@@ -1,6 +1,6 @@
 /**
  * cn / CnMerge conflict groups across every runtime family: TS (tailwind-merge),
- * Go (templ uiutils.Cn), PHP (Twig/Latte CnMerge) and Python (Jinja2 cn_merge).
+ * Go (templ uiutils.Cn), PHP (Twig/Latte CnMerge), Python (Jinja2 cn_merge) and Rust (MiniJinja cn_merge).
  * ring-offset-N, ring-N (width) and ring-<color> are distinct groups.
  */
 import { describe, expect, it } from "bun:test";
@@ -10,6 +10,8 @@ import { readFileSync, writeFileSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 
 import { cn } from "../src/domain/cn";
+import { ensureGenerated } from "./support/ensure-generated";
+import { minijinjaAvailable, runMiniJinja } from "./support/minijinja";
 
 const ROOT = join(import.meta.dir, "..");
 const REQUIRE_ALL = process.env["UI8KIT_REQUIRE_ALL_RUNTIMES"] === "1";
@@ -35,6 +37,10 @@ function guard(name: string, available: boolean, body: () => void) {
   else it.skip(name, body);
 }
 
+// Built and run at load time: the first cargo build can take longer than a test timeout.
+if (minijinjaAvailable) await ensureGenerated();
+const rustCn = minijinjaAvailable ? runMiniJinja("cn", CASES.map((c) => c[0])) : [];
+
 describe("cn ring conflict groups", () => {
   it("TS cn (tailwind-merge)", () => {
     for (const [input, want] of CASES) expect(cn(input)).toBe(want);
@@ -56,6 +62,10 @@ describe("cn ring conflict groups", () => {
     const r = spawnSync("php", ["-r", script, JSON.stringify(CASES.map((c) => c[0]))], { encoding: "utf8" });
     expect(r.status, r.stderr).toBe(0);
     expect(r.stdout.trimEnd().split("\n")).toEqual(CASES.map((c) => c[1]));
+  });
+
+  guard("Rust cn_merge (MiniJinja)", minijinjaAvailable, () => {
+    expect(rustCn).toEqual(CASES.map((c) => c[1]));
   });
 
   guard("Python cn_merge (Jinja2)", ok("python3", ["--version"]), () => {

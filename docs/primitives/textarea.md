@@ -18,7 +18,7 @@ Textarea renders a native textarea; Value is the initial content.
 
 ## Props
 
-| Canonical (templ, Jinja2) | React / Solid | HTML (Svelte, Vue, WC) | Type | Default | Kind | Description |
+| Canonical (templ, Jinja2, MiniJinja) | React / Solid | HTML (Svelte, Vue, WC) | Type | Default | Kind | Description |
 | --- | --- | --- | --- | --- | --- | --- |
 | `ID` | `id` | `id` | `string` | — | passthrough attr |  |
 | `Name` | `name` | `name` | `string` | — | passthrough attr |  |
@@ -31,7 +31,7 @@ Textarea renders a native textarea; Value is the initial content.
 | `AriaInvalid` | `aria-invalid` | `aria-invalid` | `string` | — | passthrough attr |  |
 | `AriaDescribedBy` | `aria-describedby` | `aria-describedby` | `string` | — | passthrough attr |  |
 
-Also accepts: `class` (`className` in React), extra attributes (rest props in UI frameworks, `Attrs` in templ/Jinja2, `attrs` in Twig/Latte; caller wins).
+Also accepts: `class` (`className` in React), extra attributes (rest props in UI frameworks, `Attrs` in templ/Jinja2/MiniJinja, `attrs` in Twig/Latte; caller wins).
 
 ## Variants
 
@@ -57,10 +57,11 @@ Compose the part's classes without rendering it (custom root element, no asChild
 | Twig | `ui8kit_classes('textareaClasses', { class: '…' })` |
 | Latte | `\UI8Kit\Latte\Classes::textareaClasses(['class' => '…'])` |
 | Jinja2 | `textarea_classes(p)` |
+| MiniJinja | `textarea_classes(p)` (registered by `ui8kit_minijinja::register`) |
 
 ## Rendered DOM per state
 
-Canonical renderer output (children = `Content`); all 9 runtimes are parity-tested to produce this DOM.
+Canonical renderer output (children = `Content`); all 10 runtimes are parity-tested to produce this DOM.
 
 | State | Props | HTML |
 | --- | --- | --- |
@@ -151,6 +152,13 @@ import "github.com/ui8kit/codegen/generated/templ/ui/textarea"
 
 ```jinja
 {% with p = {'Name': 'bio', 'Value': 'Hello', 'Rows': '3', 'Placeholder': 'About'} %}{% include 'ui/textarea/textarea.html.j2' %}{% endwith %}
+```
+
+**MiniJinja (Rust)** ([runtime notes](../runtimes/minijinja.md))
+
+```jinja
+{% import 'ui8kit.html' as ui %}
+{{ ui.textarea({'Name': 'bio', 'Value': 'Hello', 'Rows': '3', 'Placeholder': 'About'}) }}
 ```
 
 ---

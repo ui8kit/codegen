@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+## 3.6.0 (2026-12-04)
+
+- **New target — MiniJinja (Rust)** (`--runtimes minijinja`, the 10th target; Laravel Rust views). `generated/minijinja/`
+  is the local crate `ui8kit_minijinja` (shipped as files by `ui8kit add`, no crates.io):
+  - templates `ui/<brick>/<part>.html`: the Jinja2 emitter's `minijinja` dialect, same bodies as `.html.j2`
+    (Jinja2 output byte-identical);
+  - `ui8kit.html`: one macro per part `(p={}, children='')`, `{% call ui.<part>(p) %}…{% endcall %}` sets children;
+  - Rust helpers (`runtime/rust/`): `register(env)` / `register_helpers(env)`, `ui_*` functions taking `Value`
+    (undefined = unset, works under `UndefinedBehavior::SemiStrict`), `attr_html` via `Value::from_safe_string`,
+    a `cn_merge` port (`tests/cn-merge.test.ts` checks it against the TS/Go/PHP/Python ports), one `<name>_classes(p)`
+    function per part; recipes inlined, templates embedded by `build.rs` from what is installed;
+  - requires `minijinja` 2.24+ with `preserve_order`; templates never print a bare bool/none and use no Python methods.
+- Tests: `tests/parity.minijinja.test.ts` renders every case with the real engine (HTML auto-escape, SemiStrict) and
+  compares it with React SSR, the canonical renderer and Python Jinja2 (0 diffs); attrs parity, doc snippets and
+  cn-merge cover 10 targets. CI installs Rust and runs clippy `-D warnings` on the generated crate.
+- `specs/primitives.json` `specVersion` 3.6.0 (no primitive or prop change). Docs: `docs/runtimes/minijinja.md`,
+  MiniJinja snippets on every primitive page.
+
 ## 3.5.0 (2026-11-25)
 
 - **Feature — templ class mode (opt-in):** `uiutils.SetClassMode(uiutils.ClassesSemantic)` turns `uiutils.Cn` into a

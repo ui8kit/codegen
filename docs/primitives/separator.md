@@ -28,12 +28,12 @@ Separator renders a void hr; no children.
 
 ## Props
 
-| Canonical (templ, Jinja2) | React / Solid | HTML (Svelte, Vue, WC) | Type | Default | Kind | Description |
+| Canonical (templ, Jinja2, MiniJinja) | React / Solid | HTML (Svelte, Vue, WC) | Type | Default | Kind | Description |
 | --- | --- | --- | --- | --- | --- | --- |
 | `Orientation` | `orientation` | `orientation` | `"horizontal" \| "vertical"` | — | prop | horizontal (default) \| vertical |
 | `Decorative` | `decorative` | `decorative` | `boolean` | — | prop | purely visual: role=none, no separator semantics |
 
-Also accepts: `class` (`className` in React), extra attributes (rest props in UI frameworks, `Attrs` in templ/Jinja2, `attrs` in Twig/Latte; caller wins).
+Also accepts: `class` (`className` in React), extra attributes (rest props in UI frameworks, `Attrs` in templ/Jinja2/MiniJinja, `attrs` in Twig/Latte; caller wins).
 
 ## Variants
 
@@ -58,10 +58,11 @@ Compose the part's classes without rendering it (custom root element, no asChild
 | Twig | `ui8kit_classes('separatorClasses', { class: '…' })` |
 | Latte | `\UI8Kit\Latte\Classes::separatorClasses(['class' => '…'])` |
 | Jinja2 | `separator_classes(p)` |
+| MiniJinja | `separator_classes(p)` (registered by `ui8kit_minijinja::register`) |
 
 ## Rendered DOM per state
 
-Canonical renderer output (children = `Content`); all 9 runtimes are parity-tested to produce this DOM.
+Canonical renderer output (children = `Content`); all 10 runtimes are parity-tested to produce this DOM.
 
 | State | Props | HTML |
 | --- | --- | --- |
@@ -151,6 +152,13 @@ import "github.com/ui8kit/codegen/generated/templ/ui/separator"
 
 ```jinja
 {% with p = {'Class': 'my-4 border-border'} %}{% include 'ui/separator/separator.html.j2' %}{% endwith %}
+```
+
+**MiniJinja (Rust)** ([runtime notes](../runtimes/minijinja.md))
+
+```jinja
+{% import 'ui8kit.html' as ui %}
+{{ ui.separator({'Class': 'my-4 border-border'}) }}
 ```
 
 ---

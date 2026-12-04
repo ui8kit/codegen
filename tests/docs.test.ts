@@ -4,7 +4,7 @@
  * render the HTML documented next to it (normalized DOM). Also asserts the
  * generated docs are fresh (same check as `bun run docs:check`).
  *
- * JS runtimes always run; templ/Twig/Latte/Jinja2 need their toolchains
+ * JS runtimes always run; templ/Twig/Latte/Jinja2/MiniJinja need their toolchains
  * (skipped locally without them, failures under UI8KIT_REQUIRE_ALL_RUNTIMES=1).
  */
 
@@ -27,6 +27,7 @@ import { Window } from "happy-dom";
 import { TEMPL_VERSION } from "../src/emitters/templ";
 import { ensureGenerated } from "./support/ensure-generated";
 import { normalizeHtml } from "./support/normalize";
+import { minijinjaAvailable, runMiniJinja } from "./support/minijinja";
 
 await ensureGenerated();
 
@@ -78,10 +79,10 @@ it("docs are fresh (bun run docs:check)", () => {
   expect(r.status, r.stderr).toBe(0);
 });
 
-it("every primitive page documents all 9 runtimes", () => {
+it("every primitive page documents all 10 runtimes", () => {
   expect(snips.length).toBeGreaterThan(17);
   for (const s of snips) expect(Object.keys(s.code).sort(), s.page).toEqual(
-    ["jinja2", "latte", "react", "solid", "svelte", "templ", "twig", "vue", "webcomponent"]
+    ["jinja2", "latte", "minijinja", "react", "solid", "svelte", "templ", "twig", "vue", "webcomponent"]
   );
 });
 
@@ -151,6 +152,10 @@ toolchainSuite("jinja2", ok(PYTHON, ["-c", "import jinja2"]), () => {
   const py = `import json,sys,os\nsys.path.insert(0, os.getcwd())\nfrom ui8kit_jinja import environment\nenv = environment()\nprint(json.dumps([env.from_string(t).render() for t in json.load(sys.stdin)]))`;
   return JSON.parse(execFileSync(PYTHON, ["-c", py], { cwd: join(GEN, "jinja2"), input: JSON.stringify(snips.map((s) => s.code["jinja2"])), encoding: "utf8" }));
 });
+
+// Eager: the first cargo build of the harness can outlast a test timeout.
+const mjDocs = minijinjaAvailable ? runMiniJinja("snippets", snips.map((s) => s.code["minijinja"])) : [];
+toolchainSuite("minijinja", minijinjaAvailable, () => mjDocs);
 
 const php = ok("php", ["--version"]) && ok("composer", ["--version"]);
 const phpRun = (rt: "twig" | "latte", script: string) => {

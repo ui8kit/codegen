@@ -1,6 +1,6 @@
 /**
  * Render one fixed list of cases through all 9 real runtimes (React, Svelte, Vue, Solid, web components,
- * templ, Twig, Latte, Jinja2) plus the canonical renderer, with one canonical props shape per case
+ * templ, Twig, Latte, Jinja2, MiniJinja) plus the canonical renderer, with one canonical props shape per case
  * (`Attrs` = the server escape hatch; JS runtimes receive its entries as rest props, so they come last there).
  * Used by `tests/parity.attrs.test.ts` (attribute-rule parity with explicit expected HTML).
  */
@@ -26,10 +26,11 @@ import { phpItemKey, phpParamName } from "../../src/emitters/php-common";
 import { jinjaTemplateOf } from "../../src/emitters/jinja2";
 import { TEMPL_VERSION } from "../../src/emitters/templ";
 import { ensureGenerated } from "./ensure-generated";
+import { minijinjaAvailable, runMiniJinja } from "./minijinja";
 import { loadGeneratedUiModules } from "./generated-ui";
 import { hasChildren, htmlRuntimeProps, reactProps, solidProps, vueProps, type CanonicalProps } from "./props";
 
-export const RUNTIMES = ["react", "svelte", "vue", "solid", "webcomponent", "templ", "twig", "latte", "jinja2"] as const;
+export const RUNTIMES = ["react", "svelte", "vue", "solid", "webcomponent", "templ", "twig", "latte", "jinja2", "minijinja"] as const;
 export type Runtime = (typeof RUNTIMES)[number];
 export interface AttrCase { part: string; props: CanonicalProps }
 export type Rendered = Record<Runtime | "canonical", string>;
@@ -43,6 +44,7 @@ export const toolchains = {
   templ: ok("go", ["version"]),
   php: ok("php", ["--version"]) && ok("composer", ["--version"]),
   jinja2: ok(process.env["PYTHON"] ?? "python3", ["-c", "import jinja2"]),
+  minijinja: minijinjaAvailable,
 };
 
 const brickOf = (part: string): [BrickDef, PartDef] => {
@@ -143,6 +145,13 @@ export async function renderEverywhere(cases: AttrCase[]): Promise<Array<Partial
       return { template: jinjaTemplateOf(b, p), p: c.props, children: kidsOf(c) };
     })))) as string[];
     html.forEach((s, i) => (out[i]!.jinja2 = s));
+  }
+  if (toolchains.minijinja) {
+    const html = runMiniJinja("render", cases.map((c) => {
+      const [b, p] = brickOf(c.part);
+      return { template: jinjaTemplateOf(b, p, "minijinja"), p: c.props, children: kidsOf(c) };
+    }));
+    html.forEach((s, i) => (out[i]!.minijinja = s));
   }
   return out;
 }

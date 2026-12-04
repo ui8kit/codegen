@@ -20,12 +20,12 @@ Disclosure renders a native details element.
 
 ### Props
 
-| Canonical (templ, Jinja2) | React / Solid | HTML (Svelte, Vue, WC) | Type | Default | Kind | Description |
+| Canonical (templ, Jinja2, MiniJinja) | React / Solid | HTML (Svelte, Vue, WC) | Type | Default | Kind | Description |
 | --- | --- | --- | --- | --- | --- | --- |
 | `Open` | `open` | `open` | `boolean` | — | prop | initial open state |
 | `Name` | `name` | `name` | `string` | — | passthrough attr |  |
 
-Also accepts: `class` (`className` in React), extra attributes (rest props in UI frameworks, `Attrs` in templ/Jinja2, `attrs` in Twig/Latte; caller wins), children.
+Also accepts: `class` (`className` in React), extra attributes (rest props in UI frameworks, `Attrs` in templ/Jinja2/MiniJinja, `attrs` in Twig/Latte; caller wins), children.
 
 ### Variants
 
@@ -33,7 +33,7 @@ _No variants: the primitive ships no visual classes; style it with token classes
 
 ### Children
 
-Accepts children (default slot / `children` / `{ children... }` / trusted HTML string in Twig, Latte, Jinja2 — see [runtimes](../runtimes/)). Void tags selected via `tag` render no children.
+Accepts children (default slot / `children` / `{ children... }` / trusted HTML string in Twig, Latte, Jinja2, MiniJinja — see [runtimes](../runtimes/)). Void tags selected via `tag` render no children.
 
 ### ARIA
 
@@ -50,10 +50,11 @@ Compose the part's classes without rendering it (custom root element, no asChild
 | Twig | `ui8kit_classes('disclosureClasses', { class: '…' })` |
 | Latte | `\UI8Kit\Latte\Classes::disclosureClasses(['class' => '…'])` |
 | Jinja2 | `disclosure_classes(p)` |
+| MiniJinja | `disclosure_classes(p)` (registered by `ui8kit_minijinja::register`) |
 
 ### Rendered DOM per state
 
-Canonical renderer output (children = `Content`); all 9 runtimes are parity-tested to produce this DOM.
+Canonical renderer output (children = `Content`); all 10 runtimes are parity-tested to produce this DOM.
 
 | State | Props | HTML |
 | --- | --- | --- |
@@ -143,6 +144,13 @@ import "github.com/ui8kit/codegen/generated/templ/ui/disclosure"
 {% with p = {'Open': True, 'Name': 'faq'}, children = 'Content' %}{% include 'ui/disclosure/disclosure.html.j2' %}{% endwith %}
 ```
 
+**MiniJinja (Rust)** ([runtime notes](../runtimes/minijinja.md))
+
+```jinja
+{% import 'ui8kit.html' as ui %}
+{{ ui.disclosure({'Open': true, 'Name': 'faq'}, children='Content') }}
+```
+
 ## Summary
 
 Summary renders the native summary (the disclosure trigger).
@@ -151,7 +159,7 @@ Summary renders the native summary (the disclosure trigger).
 
 _No typed props (only class / attrs / children)._
 
-Also accepts: `class` (`className` in React), extra attributes (rest props in UI frameworks, `Attrs` in templ/Jinja2, `attrs` in Twig/Latte; caller wins), children.
+Also accepts: `class` (`className` in React), extra attributes (rest props in UI frameworks, `Attrs` in templ/Jinja2/MiniJinja, `attrs` in Twig/Latte; caller wins), children.
 
 ### Variants
 
@@ -159,7 +167,7 @@ _No variants: the primitive ships no visual classes; style it with token classes
 
 ### Children
 
-Accepts children (default slot / `children` / `{ children... }` / trusted HTML string in Twig, Latte, Jinja2 — see [runtimes](../runtimes/)). Void tags selected via `tag` render no children.
+Accepts children (default slot / `children` / `{ children... }` / trusted HTML string in Twig, Latte, Jinja2, MiniJinja — see [runtimes](../runtimes/)). Void tags selected via `tag` render no children.
 
 ### ARIA
 
@@ -176,10 +184,11 @@ Compose the part's classes without rendering it (custom root element, no asChild
 | Twig | `ui8kit_classes('summaryClasses', { class: '…' })` |
 | Latte | `\UI8Kit\Latte\Classes::summaryClasses(['class' => '…'])` |
 | Jinja2 | `summary_classes(p)` |
+| MiniJinja | `summary_classes(p)` (registered by `ui8kit_minijinja::register`) |
 
 ### Rendered DOM per state
 
-Canonical renderer output (children = `Content`); all 9 runtimes are parity-tested to produce this DOM.
+Canonical renderer output (children = `Content`); all 10 runtimes are parity-tested to produce this DOM.
 
 | State | Props | HTML |
 | --- | --- | --- |
@@ -265,6 +274,13 @@ import "github.com/ui8kit/codegen/generated/templ/ui/disclosure"
 
 ```jinja
 {% with p = {}, children = 'Content' %}{% include 'ui/disclosure/summary.html.j2' %}{% endwith %}
+```
+
+**MiniJinja (Rust)** ([runtime notes](../runtimes/minijinja.md))
+
+```jinja
+{% import 'ui8kit.html' as ui %}
+{{ ui.summary({}, children='Content') }}
 ```
 
 ---
