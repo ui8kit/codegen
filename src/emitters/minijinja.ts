@@ -5,7 +5,8 @@
  *
  * - `Cargo.toml`, `src/{lib,runtime,cn_merge}.rs` (copied from `runtime/rust/`);
  * - `src/classes.rs` (the `<name>_classes(p)` expressions, the same Jinja expressions as `ui8kit_jinja/classes.py`),
- *   `src/recipes.rs` (every recipe inlined) and `build.rs` (embeds the templates present with `include_str!`);
+ *   `src/recipes.rs` (every recipe inlined) and `build.rs` (`runtime/rust/build/build.rs`: embeds the templates and JSON
+ *   assets present with `include_str!` and compiles the `src/ext/<name>/mod.rs` extensions in);
  * - `ui8kit.html`: one macro per part `(p={}, children='')` that sets `children` from `caller()` when called with
  *   `{% call %}` and includes the part template (MiniJinja macros have no `kwargs`: the parameters are explicit);
  * - `parity/`: the test harness (not shipped by the registry): MiniJinja configured like Laravel Rust (HTML
@@ -42,7 +43,6 @@ description = "UI8Kit primitives for MiniJinja: templates, ui_* helpers and *_cl
 repository = "https://github.com/ui8kit/codegen"
 publish = false
 build = "build.rs"
-include = ["build.rs", "src/**", "ui/**", "ui8kit.html", "Cargo.toml"]
 
 [lib]
 path = "src/lib.rs"
@@ -87,60 +87,6 @@ export function emitMiniJinjaRecipes(bricks: BrickDef[]): GeneratedFile {
 pub(crate) const RECIPES: &[(&str, &str)] = &[
 ${lines.join("\n")}
 ];
-`,
-  };
-}
-
-/**
- * \`build.rs\`: embeds the templates that are present (\`ui8kit.html\` + \`ui/**\/*.html\`) with \`include_str!\`, so a crate
- * with only some parts installed (\`ui8kit add button\`) compiles; \`ui8kit add\` of another part triggers a rebuild.
- */
-export function emitMiniJinjaBuildRs(): GeneratedFile {
-  return {
-    path: "minijinja/build.rs",
-    contents: `// ${BANNER}
-//! Writes \`$OUT_DIR/templates.rs\`: \`(name, include_str!(path))\` for \`ui8kit.html\` and every \`ui/**/*.html\` present.
-
-use std::fmt::Write as _;
-use std::path::{Path, PathBuf};
-
-fn collect(dir: &Path, root: &Path, out: &mut Vec<(String, PathBuf)>) {
-    let Ok(entries) = std::fs::read_dir(dir) else { return };
-    let mut paths: Vec<PathBuf> = entries.filter_map(|e| e.ok().map(|e| e.path())).collect();
-    paths.sort();
-    for path in paths {
-        if path.is_dir() {
-            collect(&path, root, out);
-        } else if path.extension().is_some_and(|x| x == "html") {
-            let name = path.strip_prefix(root).expect("under the crate").to_string_lossy().replace('\\\\', "/");
-            out.push((name, path));
-        }
-    }
-}
-
-fn main() {
-    let root = PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").expect("CARGO_MANIFEST_DIR"));
-    println!("cargo:rerun-if-changed=build.rs");
-    println!("cargo:rerun-if-changed=ui8kit.html");
-    println!("cargo:rerun-if-changed=ui");
-    let mut found = Vec::new();
-    let wrapper = root.join("ui8kit.html");
-    if wrapper.is_file() {
-        found.push(("ui8kit.html".to_owned(), wrapper));
-    }
-    collect(&root.join("ui"), &root, &mut found);
-    let mut src = String::from("/// The kit templates present in the crate as \`(name, source)\`: \`ui8kit.html\` and \`ui/<brick>/<part>.html\`.\\n");
-    src.push_str("pub const TEMPLATES: &[(&str, &str)] = &[\\n");
-    for (name, path) in &found {
-        if path.parent().is_some_and(|d| d != root) {
-            println!("cargo:rerun-if-changed={}", path.parent().expect("dir").display());
-        }
-        writeln!(src, "    ({name:?}, include_str!({:?})),", path.display().to_string()).expect("write");
-    }
-    src.push_str("];\\n");
-    let out = PathBuf::from(std::env::var("OUT_DIR").expect("OUT_DIR")).join("templates.rs");
-    std::fs::write(out, src).expect("write templates.rs");
-}
 `,
   };
 }

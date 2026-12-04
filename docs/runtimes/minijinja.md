@@ -34,6 +34,17 @@ and `recipes.rs`), `ui/<brick>/<part-kebab>.html` (one template per part) and `u
 embeds the templates that are present, so a crate with only `ui8kit add button` compiles; `ui8kit add` of another
 part triggers a rebuild. A macro of a part that is not installed fails only when it is called (template not found).
 
+Layered registries (compositions and blocks on top of the kit, e.g. registry.buildy.tw) install into the same crate
+root (3.6.1+):
+
+- every `*.html` under the crate root (not `src/`, `target/`, `parity/`, hidden folders) is embedded by its path, e.g.
+  `compose/button.html`, `blocks/hero.html`;
+- every `*.json` likewise, read with `ui8kit_minijinja::asset("blocks/presets/x.json")`;
+- every `src/ext/<name>/mod.rs` is compiled in as a module; its `pub fn register(env: &mut Environment<'_>)` is called
+  by `register` after the kit helpers (the layer's own functions).
+
+A template in a new top-level folder is picked up at the next change of a watched file (or `touch build.rs`).
+
 In a Cargo workspace the crate under the workspace directory becomes a member automatically; it keeps its own
 `edition = "2021"` and needs only `minijinja` and `serde_json` (both already in a Laravel Rust app).
 

@@ -21,15 +21,21 @@ mod classes;
 pub mod cn_merge;
 mod recipes;
 pub mod runtime;
-mod templates {
-    include!(concat!(env!("OUT_DIR"), "/templates.rs"));
+mod embedded {
+    include!(concat!(env!("OUT_DIR"), "/embedded.rs"));
 }
 
 use minijinja::{context, Environment, Error, State, Value};
 
-pub use templates::TEMPLATES;
+pub use embedded::{ASSETS, TEMPLATES};
 
-/// Adds the helpers, the `*_classes` functions and every kit template present in the crate to `env`.
+/// A JSON asset embedded from the crate root (`ui/icon/icon.variants.json`, `blocks/presets/<name>.json`, …).
+pub fn asset(path: &str) -> Option<&'static str> {
+    ASSETS.iter().find(|(p, _)| *p == path).map(|(_, s)| *s)
+}
+
+/// Adds the helpers, the `*_classes` functions, the extensions (`src/ext/<name>/mod.rs`, see `build.rs`) and every
+/// template present in the crate to `env`.
 ///
 /// Laravel Rust: `app.views().minijinja(ui8kit_minijinja::register);`.
 ///
@@ -38,6 +44,7 @@ pub use templates::TEMPLATES;
 /// Never in practice: the embedded templates are generated and compiled in the codegen test suite.
 pub fn register(env: &mut Environment<'_>) {
     register_helpers(env);
+    embedded::ext::register_all(env);
     for (name, source) in TEMPLATES {
         env.add_template(name, source).expect("ui8kit_minijinja: embedded template compiles");
     }

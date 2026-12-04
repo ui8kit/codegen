@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 3.6.1 (2026-12-04)
+
+- **MiniJinja crate — layered registries:** `build.rs` (now `runtime/rust/build/build.rs`) embeds every `*.html` and
+  `*.json` under the crate root (not only `ui/`), read with `ui8kit_minijinja::asset(path)`, and compiles every
+  `src/ext/<name>/mod.rs` in; `register(env)` calls each extension's `register(env)` after the kit helpers. So a
+  registry layered on the kit (compositions and blocks: registry.buildy.tw) installs `compose/`, `blocks/`, `icons/` and
+  its Rust helpers into the same crate. Kit output (templates, helpers) unchanged; other targets unchanged.
+
 ## 3.6.0 (2026-12-04)
 
 - **New target — MiniJinja (Rust)** (`--runtimes minijinja`, the 10th target; Laravel Rust views). `generated/minijinja/`

@@ -23,7 +23,6 @@ import {
   emitMiniJinjaClasses,
   emitMiniJinjaParity,
   emitMiniJinjaRecipes,
-  emitMiniJinjaBuildRs,
   emitMiniJinjaWrapper,
 } from "../emitters/minijinja";
 import { SPEC_VERSION } from "./specs";
@@ -194,7 +193,7 @@ async function minijinjaSupportFiles(bricks: BrickDef[]): Promise<GeneratedFile[
     emitMiniJinjaCargoToml(SPEC_VERSION),
     emitMiniJinjaClasses(bricks),
     emitMiniJinjaRecipes(bricks),
-    emitMiniJinjaBuildRs(),
+    { path: "minijinja/build.rs", contents: `// ${BANNER}\n${await readFile(join(rsDir, "build", "build.rs"), "utf8")}` },
     emitMiniJinjaWrapper(bricks),
     ...emitMiniJinjaParity()
   );

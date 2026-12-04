@@ -319,7 +319,11 @@ describe("minijinja emitter", () => {
     expect(file("minijinja/Cargo.toml")).toContain('"preserve_order"');
     expect(file("minijinja/Cargo.toml")).toContain('build = "build.rs"');
     // Templates are embedded by build.rs from what is installed (a partial `ui8kit add` compiles); recipes are inlined.
-    expect(file("minijinja/build.rs")).toContain('collect(&root.join("ui"), &root, &mut found);');
+    expect(file("minijinja/build.rs")).toContain("collect(&root, &root, true, &mut found);");
+    // Layered registries: extensions src/ext/<name>/mod.rs + JSON assets (ui8kit_minijinja::asset).
+    expect(file("minijinja/build.rs")).toContain('p.join("mod.rs").is_file()');
+    expect(file("minijinja/src/lib.rs")).toContain("embedded::ext::register_all(env);");
+    expect(file("minijinja/src/lib.rs")).toContain("pub fn asset(path: &str) -> Option<&'static str>");
     expect(file("minijinja/src/recipes.rs")).toContain('("ui/icon/icon.variants.json", r#"{');
     expect(files.some((f) => f.path === "minijinja/src/templates.rs")).toBe(false);
     expect(file("minijinja/src/lib.rs")).toContain("pub fn register(env: &mut Environment<'_>)");
