@@ -131,6 +131,14 @@ export const optBoolToString = (expr: PropExpr): OptBoolToStringExpr => ({ kind:
 export const intToString = (expr: Expr): IntToStringExpr => ({ kind: "intToString", expr });
 export const safeUrl = (expr: Expr): SafeUrlExpr => ({ kind: "safeUrl", expr });
 /** Attributes whose value is a URL: forwarded through safeUrl in every runtime (and filtered in the Attrs / rest maps of the servers). */
+/**
+ * An Attrs key that may be printed as an attribute name: not empty, no ASCII whitespace/control characters, quotes,
+ * <, >, / or =. Every target drops an invalid key (never escapes it into markup): server targets in their helpers
+ * (Go KeepAttr, Python/Rust valid_attr_name, PHP Rt::validAttrName), JS frameworks by their own attribute-name checks.
+ */
+export const INVALID_ATTR_NAME_RE = /[\u0000-\u0020\u007f"'<>/=]/;
+export const validAttrName = (name: string): boolean => name !== "" && !INVALID_ATTR_NAME_RE.test(name);
+
 export const URL_ATTRS = ["href", "src", "action", "formaction", "poster", "cite", "background", "xlink:href"];
 /** Raster/SVG image data URLs allowed only in `<img src>` (placeholders): png, jpeg, gif, webp, avif, svg+xml. */
 export const DATA_IMAGE_RE = /^data:image\/(png|jpeg|gif|webp|avif|svg\+xml)[;,]/;

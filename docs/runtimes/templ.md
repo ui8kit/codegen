@@ -26,6 +26,7 @@ the module is `github.com/ui8kit/codegen/generated/templ` (used by the doc snipp
   (`nil` = unset, `new("")` = `value=""`).
 - **Attrs win**: a key in `Attrs` replaces the attribute the primitive would print (`uiutils.HasAttr`);
   `class` is the exception — use `Class`.
+- **Attr names**: an invalid `Attrs` key (whitespace, quotes, `<>/=`) is dropped (`uiutils.KeepAttr`).
 - **URLs**: unsafe schemes are omitted by `uiutils.SafeURL` / `uiutils.RestAttrs` (no
   `about:invalid#TemplFailedSanitizationURL`); `<img src>` allows `data:image/…` placeholders
   (`uiutils.SafeImgURL`). See [contract](../contract.md#attributes-precedence-empty-values-urls).

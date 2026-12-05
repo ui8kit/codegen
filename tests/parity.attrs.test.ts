@@ -5,6 +5,7 @@
  *    then checked — an unsafe URL is omitted, the named prop never comes back as a fallback.
  * 2. Empty values: a blank optional attribute (named prop or Attrs, "" or whitespace) is omitted, `href` included;
  *    `value` is the one nullable attribute (unset omits, "" renders value="").
+ * 4. Names: an invalid Attrs key (ASCII whitespace/control, quotes, <, >, /, =) is dropped (Go KeepAttr, valid_attr_name, Rt::validAttrName).
  * 3. URLs: javascript:, vbscript:, data: are omitted; the contract allows data:image/(png|jpeg|gif|webp|avif|svg+xml) only in
  *    `<img src>` (not portable to Latte >= 3.1.9, which drops data: in src itself; the fixtures use https there).
  *    `srcset` is not a URL-checked attribute (forwarded as given).
@@ -60,6 +61,9 @@ const CASES: Case[] = [
   { id: "Link Attrs href=data:image/svg+xml → omitted", part: "Link", props: { Attrs: { href: SVG } }, expect: "<a>Content</a>" },
   { id: "Button Href=data:image/png → anchor without href", part: "Button", props: { Href: PNG }, expect: "<a>Content</a>" },
   { id: "Form Action=data:image/png → omitted", part: "Form", props: { Action: PNG }, expect: "<form>Content</form>" },
+  // 4. attribute names: an invalid Attrs key (whitespace, quotes, <, >, /, =) is dropped, never escaped into markup
+  { id: "Link Attrs 'x onmouseover=alert(1) y' → dropped", part: "Link", props: { Href: "/x", Attrs: { "x onmouseover=alert(1) y": "v", "data-ok": "1" } }, expect: '<a href="/x" data-ok="1">Content</a>' },
+  { id: "Button Attrs 'a\"b' / 'a>b' / 'a/b' → dropped", part: "Button", props: { Attrs: { 'a"b': "1", "a>b": "1", "a/b": "1", "aria-label": "Go" } }, expect: '<button type="button" aria-label="Go">Content</button>' },
 ];
 
 const missing: Partial<Record<Runtime, string>> = {

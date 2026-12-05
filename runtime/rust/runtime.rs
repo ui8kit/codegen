@@ -171,6 +171,12 @@ fn strings(v: &Value) -> Vec<String> {
     v.try_iter().map(|it| it.map(|x| s(&x)).collect()).unwrap_or_default()
 }
 
+/// An `Attrs` key that may be printed as an attribute name: not empty, no ASCII whitespace/control characters, quotes,
+/// `<`, `>`, `/` or `=` (an invalid key is dropped in every target, never escaped into markup).
+pub fn valid_attr_name(name: &str) -> bool {
+    !name.is_empty() && !name.chars().any(|c| (c as u32) <= 0x20 || c == '\u{7f}' || matches!(c, '"' | '\'' | '<' | '>' | '/' | '='))
+}
+
 /// The `Attrs` escape hatch as markup: ` name="value"`, a bare name for `true`, nothing for none and `false`; an unsafe
 /// URL (data:image allowed in `<img src>` when `img`) or a blank optional attribute (`blank`) is omitted.
 pub fn attr_html(a: Value, img: Option<bool>, blank: Option<Value>) -> Value {
@@ -183,6 +189,9 @@ pub fn attr_html(a: Value, img: Option<bool>, blank: Option<Value>) -> Value {
             continue;
         }
         let raw = s(&k);
+        if k.kind() != ValueKind::String || !valid_attr_name(&raw) {
+            continue;
+        }
         let key = raw.to_lowercase();
         if v.kind() == ValueKind::String {
             let text = v.as_str().unwrap_or_default();

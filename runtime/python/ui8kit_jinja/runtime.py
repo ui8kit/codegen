@@ -128,15 +128,25 @@ def has_attr(a: Any, name: str) -> bool:
     return isinstance(a, dict) and any(str(k).lower() == name for k in a)
 
 
+_INVALID_ATTR_NAME = re.compile(r"[\x00-\x20\x7f\"'<>/=]")
+
+
+def valid_attr_name(name: Any) -> bool:
+    """an Attrs key that may be printed as an attribute name: not empty, no ASCII whitespace/control characters,
+    quotes, <, >, / or = (an invalid key is dropped in every target, never escaped into markup)"""
+    return isinstance(name, str) and name != "" and not _INVALID_ATTR_NAME.search(name)
+
+
 def attr_html(a: Any, img: bool = False, blank: Any = ()) -> str:
     """the Attrs escape hatch as markup: ` name="value"`, a bare name for True, nothing for None and False;
-    an unsafe URL (data:image allowed in <img src> when img) or a blank optional attribute (blank) is omitted"""
+    an invalid name (valid_attr_name), an unsafe URL (data:image allowed in <img src> when img) or a blank optional
+    attribute (blank) is omitted"""
     if not isinstance(a, dict):
         return ""
     blank = list(blank or ())
     out = ""
     for k, v in a.items():
-        if v is None or v is False:
+        if v is None or v is False or not valid_attr_name(k):
             continue
         key = str(k).lower()
         if isinstance(v, str) and v.strip() == "" and key in blank:

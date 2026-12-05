@@ -7,7 +7,7 @@
 
 import { blankOmittedAttrs, isNullableValue, isPassthroughForward } from "./passthrough";
 import type { Expr } from "./expr";
-import { allowsDataImage, isUnsafeUrl, URL_ATTRS } from "./expr";
+import { allowsDataImage, isUnsafeUrl, URL_ATTRS, validAttrName } from "./expr";
 import type {
   AttrSpec,
   BrickDef,
@@ -257,6 +257,7 @@ function renderAttrs(attrs: AttrSpec[], ctx: Ctx): string {
       case "rest":
         for (const [k, v] of Object.entries(ctx.rest ?? {})) {
           if (v === false || v === undefined || v === null) continue;
+          if (!validAttrName(k)) continue; // invalid attribute name: dropped, never escaped into markup
           if (typeof v === "string" && blank.has(k.toLowerCase()) && v.trim() === "") continue; // blank optional attr
           if (typeof v === "string" && v !== "" && unsafe(k, v)) continue; // unsafe URL key
           put(k, v === true ? true : String(v));

@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- **Attrs names validated in every target:** an extra-attribute key that is not a valid attribute name (empty, ASCII
+  whitespace/control, `"`, `'`, `<`, `>`, `/`, `=`) is dropped instead of being escaped into markup — before, templ,
+  Jinja2, MiniJinja and Twig/Latte printed `{"x onmouseover=alert(1) y": "v"}` as a live `onmouseover` attribute and
+  Solid SSR did too. Go `uiutils.ValidAttrName` / `KeepAttr` (used by `RestAttrs`, `SafeAttrs`), Python/Rust
+  `valid_attr_name` (in `attr_html`), PHP `Rt::validAttrName` (in `restAttrs`), TS `dropRestKey`; canonical renderer
+  too. `tests/parity.attrs.test.ts` rule 4 (all 10 targets). DOM of every valid key unchanged.
+- **Go helpers split:** `runtime/go/` is now the engine-free core (no templ import; `HasAttr` takes `map[string]any`,
+  which `templ.Attributes` converts to); the templ-only `MergeAttrs` / `RestAttrs` / `SafeAttrs` moved to
+  `runtime/go-templ/templ_attrs.go` (not `*_templ.go`: `templ generate` deletes orphaned `*_templ.go`). templ output and
+  API unchanged.
+
 ## 3.6.1 (2026-12-04)
 
 - **MiniJinja crate — layered registries:** `build.rs` (now `runtime/rust/build/build.rs`) embeds every `*.html` and

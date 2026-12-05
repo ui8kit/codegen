@@ -57,6 +57,13 @@ against explicit expected HTML). Since 3.3.0.
    take `data:` (use an https or relative URL); the parity fixtures for `<img src>` use https URLs
    (`tests/parity.attrs.test.ts`), the data:image rule itself is unit-tested in `tests/safe-url.test.ts`.
 
+4. **Names** (since 3.7.0). An extra-attribute key that is not a valid attribute name — empty, or holding ASCII
+   whitespace/control characters, `"`, `'`, `<`, `>`, `/` or `=` — is **dropped**, never escaped into markup
+   (`{"x onmouseover=alert(1) y": "v"}` renders nothing). Server targets check it in their helpers (Go
+   `uiutils.KeepAttr` / `ValidAttrName`, Python and Rust `valid_attr_name`, PHP `Rt::validAttrName`), the JS targets
+   in `dropRestKey` (React, Vue and Svelte skip such names by themselves). Event handlers (`on*`) are not filtered at
+   the primitive level: extra-attribute keys are the developer's, never user input.
+
 ### Empty values (history)
 
 3.2.0–3.2.x printed an explicit `""` for every passthrough attribute (`id=""`, `href=""`, `srcset=""`) in all targets —

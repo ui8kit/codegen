@@ -165,6 +165,11 @@ async function templSupportFiles(bricks: BrickDef[]): Promise<GeneratedFile[]> {
     if (name === "go.sum") files.push({ path: "templ/go.sum", contents });
     else if (name.endsWith(".go")) files.push({ path: `templ/utils/${name}`, contents: `// ${BANNER}\n\n${contents}` });
   }
+  // templ-only helpers (templ.Attributes): runtime/go is the engine-free core shared with html/template
+  const templDir = join(PACKAGE_ROOT, "runtime", "go-templ");
+  for (const name of (await readdir(templDir)).sort()) {
+    if (name.endsWith(".go")) files.push({ path: `templ/utils/${name}`, contents: `// ${BANNER}\n\n${await readFile(join(templDir, name), "utf8")}` });
+  }
   files.push(emitGoTags(), emitGoMod(), emitGoParityHarness(bricks));
   return files;
 }

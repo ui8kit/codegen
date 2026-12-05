@@ -1,11 +1,12 @@
 // Package uiutils holds shared Go helpers for generated UI8Kit bricks.
+//
+// This file is the engine-free core (no templ import), copied into both Go targets: templ (with
+// templ_attrs.go) and html/template (with htmltemplate_attrs.go, render.go).
 package uiutils
 
 import (
 	"fmt"
 	"strings"
-
-	"github.com/a-h/templ"
 )
 
 // Variants groups a base utility chain and keyed variant maps (cva-style).
@@ -118,17 +119,6 @@ func joinClasses(classes []string) string {
 	return b.String()
 }
 
-// MergeAttrs merges attribute maps left to right.
-func MergeAttrs(parts ...templ.Attributes) templ.Attributes {
-	out := templ.Attributes{}
-	for _, attrs := range parts {
-		for k, v := range attrs {
-			out[k] = v
-		}
-	}
-	return out
-}
-
 // URLAttrs are the attributes whose value is a URL (SafeURL in every runtime).
 var URLAttrs = map[string]bool{"href": true, "src": true, "action": true, "formaction": true, "poster": true, "cite": true, "background": true, "xlink:href": true}
 
@@ -173,7 +163,7 @@ func unsafeURL(v string, dataImage bool) bool {
 }
 
 // HasAttr reports whether the caller's Attrs set name (case-insensitive): Attrs win over the named attribute.
-func HasAttr(a templ.Attributes, name string) bool {
+func HasAttr(a map[string]any, name string) bool {
 	for k := range a {
 		if strings.EqualFold(k, name) {
 			return true
@@ -182,23 +172,40 @@ func HasAttr(a templ.Attributes, name string) bool {
 	return false
 }
 
-// RestAttrs is the Attrs map as rendered: unsafe URLs (data:image allowed in <img src> when img) and blank
-// optional attributes (blank lists them, lowercase; never value) are dropped.
-func RestAttrs(a templ.Attributes, img bool, blank ...string) templ.Attributes {
-	out := templ.Attributes{}
-	for k, v := range a {
-		key := strings.ToLower(k)
-		if s, ok := v.(string); ok {
-			if strings.TrimSpace(s) == "" && contains(blank, key) {
-				continue
-			}
-			if s != "" && URLAttrs[key] && unsafeURL(s, img && key == "src") {
-				continue
-			}
-		}
-		out[k] = v
+// ValidAttrName reports whether an Attrs key may be printed as an attribute name: not empty, no whitespace,
+// ASCII control characters, quotes, <, >, / or = (an invalid key is dropped in every target, never escaped into markup).
+func ValidAttrName(name string) bool {
+	if name == "" {
+		return false
 	}
-	return out
+	for _, r := range name {
+		if r <= 0x20 || r == 0x7f {
+			return false
+		}
+		switch r {
+		case '"', '\'', '<', '>', '/', '=':
+			return false
+		}
+	}
+	return true
+}
+
+// KeepAttr reports whether one Attrs entry is rendered: a valid name, and not an unsafe URL (data:image allowed in
+// <img src> when img) nor a blank optional attribute (blank lists them, lowercase; never value).
+func KeepAttr(k string, v any, img bool, blank ...string) bool {
+	if !ValidAttrName(k) {
+		return false
+	}
+	key := strings.ToLower(k)
+	if s, ok := v.(string); ok {
+		if strings.TrimSpace(s) == "" && contains(blank, key) {
+			return false
+		}
+		if s != "" && URLAttrs[key] && unsafeURL(s, img && key == "src") {
+			return false
+		}
+	}
+	return true
 }
 
 func contains(list []string, s string) bool {
@@ -208,16 +215,4 @@ func contains(list []string, s string) bool {
 		}
 	}
 	return false
-}
-
-// SafeAttrs drops URL attributes with an unsafe URL from an Attrs map.
-func SafeAttrs(a templ.Attributes) templ.Attributes {
-	out := templ.Attributes{}
-	for k, v := range a {
-		if s, ok := v.(string); ok && URLAttrs[strings.ToLower(k)] && SafeURL(s) == "" && s != "" {
-			continue
-		}
-		out[k] = v
-	}
-	return out
 }
