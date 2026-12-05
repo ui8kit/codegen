@@ -1,7 +1,7 @@
 {
   "$schema": "ui8kit-codegen/specs",
   "version": 1,
-  "specVersion": "3.7.1",
+  "specVersion": "3.7.2",
   "tagGroups": {
     "Box": [
       "div",

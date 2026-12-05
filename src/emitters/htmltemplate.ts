@@ -22,7 +22,7 @@ import { blankOmittedAttrs, isPassthroughForward, shadowingPassthrough } from ".
 import { allowsDataImage, URL_ATTRS } from "../domain/expr";
 import type { Expr } from "../domain/expr";
 import { fileStem, type AttrSpec, type BrickDef, type ElementNode, type Node, type PartDef } from "../domain/model";
-import { allowedTags } from "../domain/tags";
+import { allowedTags, VOID_TAGS } from "../domain/tags";
 import { BANNER, exprType, foldResolvedTag, lowerFirst, makeEnv, pascalCase, type Emitter, type GeneratedFile } from "./common";
 import { printGoExpr, stringGo, truthyGo, type GoPrintCtx } from "./go-expr";
 import { neverEmptyString } from "./ts-common";
@@ -36,7 +36,7 @@ const snake = (name: string) => name.replace(/([a-z0-9])([A-Z])/g, "$1_$2").toLo
 
 /** Template file of a part, relative to `htmltemplate/ui/` (also its html/template name). */
 export const htmlTemplateFileOf = (brick: BrickDef, part: PartDef) => `${brick.dir}/${kebab(part.name)}.html`;
-/** Render name of a part (`ui8kit_render "card_header"`), the MiniJinja macro name. */
+/** Render name of a part (`ui8kit_render "select_option"`), the MiniJinja macro name. */
 export const htmlTemplateNameOf = (part: PartDef) => snake(part.name);
 
 /**
@@ -328,7 +328,8 @@ function printStaticElement(node: ElementNode, tag: string, ctx: Ctx): string {
     })
     .filter(Boolean);
   const open = `<${tag}${attrs.join("")}>`;
-  if (node.void === true) return open;
+  // a void element of a dynamic tag (Box `col`) has no children and no end tag, as the HTML serializers print it
+  if (node.void === true || VOID_TAGS.has(tag)) return open;
   return `${open}${printNodes(node.children, ctx, tag)}</${tag}>`;
 }
 
@@ -421,7 +422,7 @@ import (
 // Funcs is the template.FuncMap of the kit: ui8kit_render, ui8kit_classes, ui8kit_attrs, ui8kit_dict, ui8kit_cn.
 func Funcs() template.FuncMap { return uiutils.Funcs() }
 
-// Render renders the primitive name ("button", "card_header") with canonical PascalCase props.
+// Render renders the primitive name ("button", "select_option") with canonical PascalCase props.
 func Render(name string, props map[string]any) (template.HTML, error) {
 \treturn uiutils.Render(name, props)
 }

@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.7.2 (2026-12-05)
+
+- html/template: a void element of a dynamic tag (Box `tag: "col"`) prints no children and no end tag (`<col>`, not
+  `<col></col>`), as React, templ and the other targets print it. Doc comments of `funcs.go` / the render name use
+  `select_option` (there is no `card_header` part).
+
 ## 3.7.1 (2026-12-05)
 
 - html/template docs and agent rules: Laravel Go wiring is `laravel.Options{ViewFuncs: … ui.Funcs()}` (app) or
