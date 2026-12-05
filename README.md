@@ -11,13 +11,13 @@
 <!-- ui8kit-ecosystem:end -->
 
 Spec-driven code generator for **style-agnostic HTML primitives**. Each primitive is defined once
-as a typed render contract (`bricks/<name>/<name>.def.ts`); emitters print it into ten
+as a typed render contract (`bricks/<name>/<name>.def.ts`); emitters print it into eleven
 targets, and parity tests prove every target renders the same DOM/ARIA as the canonical renderer.
 
-**One system, 10 platforms** — 10 targets: 5 UI frameworks and 5 server-side template engines.
+**One system, 11 platforms** — 11 targets: 5 UI frameworks and 6 server-side template engines.
 
 - UI frameworks: **React 19 · Vue 3 · Svelte 5 · SolidJS · Web Components** (vanilla, light DOM).
-- Server-side template engines: **Go [templ](https://templ.guide)** · **[Twig](https://twig.symfony.com)** (PHP) ·
+- Server-side template engines: **Go [templ](https://templ.guide)** · **Go [html/template](https://pkg.go.dev/html/template)** (stdlib, incl. Laravel Go) · **[Twig](https://twig.symfony.com)** (PHP) ·
   **[Latte](https://latte.nette.org)** (PHP) · **[Jinja2](https://jinja.palletsprojects.com)** (Python) ·
   **[MiniJinja](https://docs.rs/minijinja)** (Rust, incl. Laravel Rust).
 
@@ -25,14 +25,14 @@ targets, and parity tests prove every target renders the same DOM/ARIA as the ca
 
 - **Target** (render target) — one output that codegen emits and the parity suites check: a UI framework or a
   server-side template engine. "Target" is the umbrella term for the whole set.
-- Why not "runtime": templ, Twig, Latte, Jinja2 and MiniJinja are server-side template engines, not runtimes (they
+- Why not "runtime": templ, html/template, Twig, Latte, Jinja2 and MiniJinja are server-side template engines, not runtimes (they
   run inside Go, PHP, Python or Rust).
-- Why not "framework": the set includes Web Components (a platform standard) and five template engines.
-- The split is **5 + 5**: 5 UI frameworks (React, Vue 3, Svelte 5, SolidJS, Web Components) and 5 server-side
-  template engines (templ, Twig, Latte, Jinja2, MiniJinja). Twig and Latte are separate targets; so are Jinja2 and
-  MiniJinja (same template dialect, different engine and helpers).
-- Tagline: **One system, 10 platforms.**
-- По-русски: «10 targets: 5 UI-фреймворков и 5 серверных шаблонизаторов»; на лендинге — «одна система, 10 платформ».
+- Why not "framework": the set includes Web Components (a platform standard) and six template engines.
+- The split is **5 + 6**: 5 UI frameworks (React, Vue 3, Svelte 5, SolidJS, Web Components) and 6 server-side
+  template engines (templ, html/template, Twig, Latte, Jinja2, MiniJinja). Twig and Latte are separate targets; so are
+  Jinja2 and MiniJinja (same template dialect, different engine and helpers), and templ and html/template (both Go).
+- Tagline: **One system, 11 platforms.**
+- По-русски: «11 targets: 5 UI-фреймворков и 6 серверных шаблонизаторов»; на лендинге — «одна система, 11 платформ».
 
 Code identifiers and CLI flags keep their names (`--runtimes`, `runtime/`, `r/<runtime>/`,
 `UI8KIT_REQUIRE_ALL_RUNTIMES`, `docs/runtimes/`).
@@ -65,7 +65,7 @@ bun install
 bun run generate          # writes generated/ (all targets + specs.json)
 bun run build:specs       # writes specs/primitives.json (registry-facing JSON spec)
 bun run docs              # regenerate docs/primitives/*.md from the spec
-bun run verify            # check + docs:check + tsc + typecheck:generated + all tests (parity ×10 targets)
+bun run verify            # check + docs:check + tsc + typecheck:generated + all tests (parity ×11 targets)
 ```
 
 `generate --runtimes react,svelte,vue,solid,webcomponent,templ` limits the output.
@@ -169,6 +169,23 @@ Parity: `tests/parity.minijinja.test.ts` runs the real engine (`generated/miniji
 every case with React SSR, the canonical renderer and Python Jinja2. Without cargo the suite is skipped locally; with
 `UI8KIT_REQUIRE_ALL_RUNTIMES=1` (CI) it fails. Details: [docs/runtimes/minijinja.md](docs/runtimes/minijinja.md).
 
+### Go html/template (stdlib)
+
+`generated/htmltemplate/` is the Go module `github.com/ui8kit/codegen/generated/htmltemplate` (stdlib only): one
+package `ui` with a `<brick>.go` per brick (typed props, classes, `init()` registration) and the templates
+`ui/<brick>/<part>.html` embedded with `//go:embed`; helpers in `utils/` (the engine-free `runtime/go/` core plus
+`runtime/go-htmltemplate/`). Templates only print methods of their props; URLs are checked in Go, then typed
+`template.URL`; dynamic tags are `{{if eq …}}` branches. Laravel Go: `r.ViewFuncs(func(ctx context.Context)
+template.FuncMap { return ui.Funcs() })`.
+
+```gotemplate
+{{ ui8kit_render "button" (ui8kit_dict "Variant" "outline" "Children" "Save") }}
+```
+
+Parity: `tests/parity.htmltemplate.test.ts` executes the real engine (`go run ./cmd/parity`) and compares with React
+SSR and the canonical renderer. Known difference: html/template percent-normalizes URL values (`/a b` → `/a%20b`).
+Details: [docs/runtimes/htmltemplate.md](docs/runtimes/htmltemplate.md).
+
 ### Twig and Latte (PHP)
 
 `generated/twig/` and `generated/latte/` are Composer packages (`twig/twig ^3`, `latte/latte ^3`,
@@ -247,6 +264,7 @@ npx ui8kit@3 init --yes --framework twig   --dir templates && npx ui8kit@3 add b
 npx ui8kit@3 init --yes --framework latte  --dir templates && npx ui8kit@3 add button
 npx ui8kit@3 init --yes --framework jinja2 --dir templates && npx ui8kit@3 add button
 npx ui8kit@3 init --yes --framework minijinja --dir crates/ui8kit && npx ui8kit@3 add button   # ui8kit >= 3.6
+npx ui8kit@3 init --yes --framework htmltemplate --dir internal/ui8kit && npx ui8kit@3 add button   # ui8kit >= 3.7
 ```
 
 Post-install for server template engines (the CLI prints the exact commands from item `meta`; it never runs them and never edits `composer.json` / `go.mod`):
@@ -259,6 +277,7 @@ Post-install for server template engines (the CLI prints the exact commands from
   (`UI8Kit\\Latte\\` for latte). Twig: `$twig->addExtension(new \UI8Kit\Twig\TwigExtension())`.
 - **jinja2**: `pip install "Jinja2>=3.1,<4"`; `from ui8kit_jinja import environment` → `environment().get_template("ui/button/button.html.j2").render(p={...}, children=...)`.
 - **minijinja**: add `ui8kit_minijinja = { path = "crates/ui8kit" }` to `Cargo.toml` (minijinja 2.24+, `preserve_order`), then `ui8kit_minijinja::register(&mut env)` (Laravel Rust: `app.views().minijinja(ui8kit_minijinja::register)`) → `{% import "ui8kit.html" as ui %}{{ ui.button({'Variant': 'outline'}, children='Save') }}`.
+- **htmltemplate**: nothing to install (stdlib); with `go.mod` present the utils import is rewritten to `<module>/<dir>/utils`. Parse your views with `ui.Funcs()` (Laravel Go: `r.ViewFuncs(func(ctx context.Context) template.FuncMap { return ui.Funcs() })`) → `{{ ui8kit_render "button" (ui8kit_dict "Children" "Save") }}`; `go build ./...`.
 
 ### Commands and flags (ui8kit 3.2)
 
@@ -266,7 +285,7 @@ Global: `-c, --cwd <dir>`, `-v, --verbose`, `--no-cache`, `-V, --version`.
 
 | Command | Flags |
 |---------|-------|
-| `init` | `-y, --yes`, `--framework <react\|vue\|svelte\|solid\|webcomponent\|templ\|latte\|twig\|jinja2\|none>`, `--runtime <name>` (defaults to framework), `--dir <path>`, `--skip-core`, `-r, --registry <type>` (default `ui`), `--registry-url <url>`, `--registry-version <v>`, `--strict-cdn`, `--import-style <alias\|package>` (`package` deprecated) |
+| `init` | `-y, --yes`, `--framework <react\|vue\|svelte\|solid\|webcomponent\|templ\|htmltemplate\|latte\|twig\|jinja2\|minijinja\|none>`, `--runtime <name>` (defaults to framework), `--dir <path>`, `--skip-core`, `-r, --registry <type>` (default `ui`), `--registry-url <url>`, `--registry-version <v>`, `--strict-cdn`, `--import-style <alias\|package>` (`package` deprecated) |
 | `add [components...]` | `-a, --all` (or `add all`), `-f, --force`, `--runtime <name>`, `--path <key=dir>` (repeatable, e.g. `ui=kit`), `--dry-run`, `--retry`, `-r, --registry <type>`, `--registry-url`, `--registry-version`, `--strict-cdn` |
 | `check` | offline verify vs `ui8kit.lock.json`; `--json`, `--adopt` (fetches registry, adopts only matching files), `--runtime`, `--registry-url`, `--registry-version`, `--strict-cdn` (the last three only with `--adopt`) |
 | `list` | `--json`, `-r, --registry`, `--registry-url`, `--registry-version`, `--strict-cdn` |

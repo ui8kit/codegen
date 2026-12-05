@@ -28,12 +28,12 @@ Separator renders a void hr; no children.
 
 ## Props
 
-| Canonical (templ, Jinja2, MiniJinja) | React / Solid | HTML (Svelte, Vue, WC) | Type | Default | Kind | Description |
+| Canonical (templ, html/template, Jinja2, MiniJinja) | React / Solid | HTML (Svelte, Vue, WC) | Type | Default | Kind | Description |
 | --- | --- | --- | --- | --- | --- | --- |
 | `Orientation` | `orientation` | `orientation` | `"horizontal" \| "vertical"` | — | prop | horizontal (default) \| vertical |
 | `Decorative` | `decorative` | `decorative` | `boolean` | — | prop | purely visual: role=none, no separator semantics |
 
-Also accepts: `class` (`className` in React), extra attributes (rest props in UI frameworks, `Attrs` in templ/Jinja2/MiniJinja, `attrs` in Twig/Latte; caller wins).
+Also accepts: `class` (`className` in React), extra attributes (rest props in UI frameworks, `Attrs` in templ/html/template/Jinja2/MiniJinja, `attrs` in Twig/Latte; caller wins).
 
 ## Variants
 
@@ -59,10 +59,11 @@ Compose the part's classes without rendering it (custom root element, no asChild
 | Latte | `\UI8Kit\Latte\Classes::separatorClasses(['class' => '…'])` |
 | Jinja2 | `separator_classes(p)` |
 | MiniJinja | `separator_classes(p)` (registered by `ui8kit_minijinja::register`) |
+| html/template | `ui8kit_classes "separator" (ui8kit_dict …)` or `ui.SeparatorClasses(ui.SeparatorProps{...})` |
 
 ## Rendered DOM per state
 
-Canonical renderer output (children = `Content`); all 10 runtimes are parity-tested to produce this DOM.
+Canonical renderer output (children = `Content`); all 11 runtimes are parity-tested to produce this DOM.
 
 | State | Props | HTML |
 | --- | --- | --- |
@@ -159,6 +160,12 @@ import "github.com/ui8kit/codegen/generated/templ/ui/separator"
 ```jinja
 {% import 'ui8kit.html' as ui %}
 {{ ui.separator({'Class': 'my-4 border-border'}) }}
+```
+
+**Go html/template** ([runtime notes](../runtimes/htmltemplate.md))
+
+```gotemplate
+{{ ui8kit_render "separator" (ui8kit_dict "Class" "my-4 border-border") }}
 ```
 
 ---

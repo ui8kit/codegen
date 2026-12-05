@@ -1,13 +1,30 @@
 # Changelog
 
-## Unreleased
+## 3.7.0 (2026-12-05)
+
+- **New target — Go html/template** (`--runtimes htmltemplate`, the 11th target; stdlib only, Laravel Go views).
+  `generated/htmltemplate/` is the module `github.com/ui8kit/codegen/generated/htmltemplate`:
+  - package `ui`: per brick `<brick>.go` (typed `<Part>Props`, `<Part>Classes`, methods `X<n>` holding every computed
+    value, `func <Part>(p) (template.HTML, error)`, `init()` registration) and `ui/<brick>/<part>.html` templates
+    embedded with `//go:embed`; recipes JSON embedded as in templ;
+  - template functions `ui.Funcs()`: `ui8kit_render` (→ `template.HTML`), `ui8kit_classes`, `ui8kit_attrs`
+    (→ `template.HTMLAttr`), `ui8kit_dict`, `ui8kit_list`, `ui8kit_cn`; Laravel Go: `r.ViewFuncs(... ui.Funcs())`;
+  - security: templates print only methods of their props (contextual escaping); URLs checked in Go
+    (`SafeURL`/`SafeImgURL`) then typed `template.URL` (no `#ZgotmplZ` for `tel:`/`data:image`), `srcset` typed
+    `template.Srcset`; dynamic tags are `{{if eq}}` branches; children are `template.HTML` (a plain string is
+    escaped); no `template.HTML(` from data in generated code (checked);
+  - `utils/` = `runtime/go/` (engine-free core) + `runtime/go-htmltemplate/` (props coercion, `AttrsHTML`, registry);
+  - parity: `tests/parity.htmltemplate.test.ts` (real engine vs React SSR + canonical), added to
+    `tests/parity.attrs.test.ts` (11 targets) and the docs snippets (`gotemplate` blocks). Known difference:
+    html/template percent-normalizes URL values (`/a b` → `/a%20b`), also from `Attrs`.
+- Docs: `docs/runtimes/htmltemplate.md`; every primitive page has an html/template snippet and classes helper.
 
 - **Attrs names validated in every target:** an extra-attribute key that is not a valid attribute name (empty, ASCII
   whitespace/control, `"`, `'`, `<`, `>`, `/`, `=`) is dropped instead of being escaped into markup — before, templ,
   Jinja2, MiniJinja and Twig/Latte printed `{"x onmouseover=alert(1) y": "v"}` as a live `onmouseover` attribute and
   Solid SSR did too. Go `uiutils.ValidAttrName` / `KeepAttr` (used by `RestAttrs`, `SafeAttrs`), Python/Rust
   `valid_attr_name` (in `attr_html`), PHP `Rt::validAttrName` (in `restAttrs`), TS `dropRestKey`; canonical renderer
-  too. `tests/parity.attrs.test.ts` rule 4 (all 10 targets). DOM of every valid key unchanged.
+  too. `tests/parity.attrs.test.ts` rule 4 (all targets). DOM of every valid key unchanged.
 - **Go helpers split:** `runtime/go/` is now the engine-free core (no templ import; `HasAttr` takes `map[string]any`,
   which `templ.Attributes` converts to); the templ-only `MergeAttrs` / `RestAttrs` / `SafeAttrs` moved to
   `runtime/go-templ/templ_attrs.go` (not `*_templ.go`: `templ generate` deletes orphaned `*_templ.go`). templ output and

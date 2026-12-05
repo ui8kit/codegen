@@ -1,6 +1,6 @@
 /**
  * cn / CnMerge conflict groups across every runtime family: TS (tailwind-merge),
- * Go (templ uiutils.Cn), PHP (Twig/Latte CnMerge), Python (Jinja2 cn_merge) and Rust (MiniJinja cn_merge).
+ * Go (templ and html/template uiutils.Cn), PHP (Twig/Latte CnMerge), Python (Jinja2 cn_merge) and Rust (MiniJinja cn_merge).
  * ring-offset-N, ring-N (width) and ring-<color> are distinct groups.
  */
 import { describe, expect, it } from "bun:test";
@@ -51,6 +51,11 @@ describe("cn ring conflict groups", () => {
       cwd: join(ROOT, "generated", "templ"),
       encoding: "utf8",
     });
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+  });
+
+  guard("Go uiutils.Cn + attrs (html/template)", ok("go", ["version"]), () => {
+    const r = spawnSync("go", ["test", "./utils/"], { cwd: join(ROOT, "generated", "htmltemplate"), encoding: "utf8" });
     expect(r.status, r.stdout + r.stderr).toBe(0);
   });
 

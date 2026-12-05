@@ -68,13 +68,14 @@ const CASES: Case[] = [
 
 const missing: Partial<Record<Runtime, string>> = {
   ...(toolchains.templ ? {} : { templ: "Go" }),
+  ...(toolchains.htmltemplate ? {} : { htmltemplate: "Go" }),
   ...(toolchains.php ? {} : { twig: "PHP + Composer", latte: "PHP + Composer" }),
   ...(toolchains.jinja2 ? {} : { jinja2: "python3 + Jinja2" }),
   ...(toolchains.minijinja ? {} : { minijinja: "cargo (Rust)" }),
 };
 const results = await renderEverywhere(CASES);
 
-describe("attribute rules: precedence, empty values, URLs (all 10 runtimes)", () => {
+describe("attribute rules: precedence, empty values, URLs (all 11 runtimes)", () => {
   CASES.forEach((c, i) => {
     describe(c.id, () => {
       it("canonical", () => expect(normalizeHtml(results[i]!.canonical!)).toEqual(normalizeHtml(c.expect)));

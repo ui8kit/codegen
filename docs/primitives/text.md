@@ -19,11 +19,11 @@ Text renders the requested text element (default p).
 
 ## Props
 
-| Canonical (templ, Jinja2, MiniJinja) | React / Solid | HTML (Svelte, Vue, WC) | Type | Default | Kind | Description |
+| Canonical (templ, html/template, Jinja2, MiniJinja) | React / Solid | HTML (Svelte, Vue, WC) | Type | Default | Kind | Description |
 | --- | --- | --- | --- | --- | --- | --- |
 | `Tag` | `tag` | `tag` | `"p" \| "span" \| "h1" \| "h2" \| "h3" \| "h4" \| "h5" \| "h6" \| "blockquote" \| "figcaption" \| "pre" \| "code" \| "small" \| "strong" \| "em" \| "time" \| "legend" \| "del" \| "ins"` | — | prop | HTML5 text tag (default p) |
 
-Also accepts: `class` (`className` in React), extra attributes (rest props in UI frameworks, `Attrs` in templ/Jinja2/MiniJinja, `attrs` in Twig/Latte; caller wins), children.
+Also accepts: `class` (`className` in React), extra attributes (rest props in UI frameworks, `Attrs` in templ/html/template/Jinja2/MiniJinja, `attrs` in Twig/Latte; caller wins), children.
 
 ## Variants
 
@@ -31,7 +31,7 @@ _No variants: the primitive ships no visual classes; style it with token classes
 
 ## Children
 
-Accepts children (default slot / `children` / `{ children... }` / trusted HTML string in Twig, Latte, Jinja2, MiniJinja — see [runtimes](../runtimes/)). Void tags selected via `tag` render no children.
+Accepts children (default slot / `children` / `{ children... }` / trusted HTML string in Twig, Latte, Jinja2, MiniJinja, `template.HTML` in html/template — see [runtimes](../runtimes/)). Void tags selected via `tag` render no children.
 
 ## ARIA
 
@@ -49,12 +49,13 @@ Compose the part's classes without rendering it (custom root element, no asChild
 | Latte | `\UI8Kit\Latte\Classes::textClasses(['class' => '…'])` |
 | Jinja2 | `text_classes(p)` |
 | MiniJinja | `text_classes(p)` (registered by `ui8kit_minijinja::register`) |
+| html/template | `ui8kit_classes "text" (ui8kit_dict …)` or `ui.TextClasses(ui.TextProps{...})` |
 
 React additionally supports `asChild` (merges props onto the single child via [Slot](slot.md)).
 
 ## Rendered DOM per state
 
-Canonical renderer output (children = `Content`); all 10 runtimes are parity-tested to produce this DOM.
+Canonical renderer output (children = `Content`); all 11 runtimes are parity-tested to produce this DOM.
 
 | State | Props | HTML |
 | --- | --- | --- |
@@ -170,6 +171,12 @@ import "github.com/ui8kit/codegen/generated/templ/ui/text"
 ```jinja
 {% import 'ui8kit.html' as ui %}
 {{ ui.text({'Tag': 'h1', 'Class': 'text-2xl font-semibold'}, children='Content') }}
+```
+
+**Go html/template** ([runtime notes](../runtimes/htmltemplate.md))
+
+```gotemplate
+{{ ui8kit_render "text" (ui8kit_dict "Tag" "h1" "Class" "text-2xl font-semibold" "Children" "Content") }}
 ```
 
 ---

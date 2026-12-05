@@ -18,7 +18,7 @@ Textarea renders a native textarea; Value is the initial content.
 
 ## Props
 
-| Canonical (templ, Jinja2, MiniJinja) | React / Solid | HTML (Svelte, Vue, WC) | Type | Default | Kind | Description |
+| Canonical (templ, html/template, Jinja2, MiniJinja) | React / Solid | HTML (Svelte, Vue, WC) | Type | Default | Kind | Description |
 | --- | --- | --- | --- | --- | --- | --- |
 | `ID` | `id` | `id` | `string` | — | passthrough attr |  |
 | `Name` | `name` | `name` | `string` | — | passthrough attr |  |
@@ -31,7 +31,7 @@ Textarea renders a native textarea; Value is the initial content.
 | `AriaInvalid` | `aria-invalid` | `aria-invalid` | `string` | — | passthrough attr |  |
 | `AriaDescribedBy` | `aria-describedby` | `aria-describedby` | `string` | — | passthrough attr |  |
 
-Also accepts: `class` (`className` in React), extra attributes (rest props in UI frameworks, `Attrs` in templ/Jinja2/MiniJinja, `attrs` in Twig/Latte; caller wins).
+Also accepts: `class` (`className` in React), extra attributes (rest props in UI frameworks, `Attrs` in templ/html/template/Jinja2/MiniJinja, `attrs` in Twig/Latte; caller wins).
 
 ## Variants
 
@@ -58,10 +58,11 @@ Compose the part's classes without rendering it (custom root element, no asChild
 | Latte | `\UI8Kit\Latte\Classes::textareaClasses(['class' => '…'])` |
 | Jinja2 | `textarea_classes(p)` |
 | MiniJinja | `textarea_classes(p)` (registered by `ui8kit_minijinja::register`) |
+| html/template | `ui8kit_classes "textarea" (ui8kit_dict …)` or `ui.TextareaClasses(ui.TextareaProps{...})` |
 
 ## Rendered DOM per state
 
-Canonical renderer output (children = `Content`); all 10 runtimes are parity-tested to produce this DOM.
+Canonical renderer output (children = `Content`); all 11 runtimes are parity-tested to produce this DOM.
 
 | State | Props | HTML |
 | --- | --- | --- |
@@ -159,6 +160,12 @@ import "github.com/ui8kit/codegen/generated/templ/ui/textarea"
 ```jinja
 {% import 'ui8kit.html' as ui %}
 {{ ui.textarea({'Name': 'bio', 'Value': 'Hello', 'Rows': '3', 'Placeholder': 'About'}) }}
+```
+
+**Go html/template** ([runtime notes](../runtimes/htmltemplate.md))
+
+```gotemplate
+{{ ui8kit_render "textarea" (ui8kit_dict "Name" "bio" "Value" "Hello" "Rows" "3" "Placeholder" "About") }}
 ```
 
 ---

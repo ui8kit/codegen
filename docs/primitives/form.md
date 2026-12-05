@@ -27,7 +27,7 @@ Form renders a native form element; method is whitelisted (get|post|dialog).
 
 ## Props
 
-| Canonical (templ, Jinja2, MiniJinja) | React / Solid | HTML (Svelte, Vue, WC) | Type | Default | Kind | Description |
+| Canonical (templ, html/template, Jinja2, MiniJinja) | React / Solid | HTML (Svelte, Vue, WC) | Type | Default | Kind | Description |
 | --- | --- | --- | --- | --- | --- | --- |
 | `ID` | `id` | `id` | `string` | — | passthrough attr |  |
 | `Name` | `name` | `name` | `string` | — | passthrough attr |  |
@@ -41,7 +41,7 @@ Form renders a native form element; method is whitelisted (get|post|dialog).
 | `AriaLabelledBy` | `aria-labelledby` | `aria-labelledby` | `string` | — | passthrough attr |  |
 | `AriaDescribedBy` | `aria-describedby` | `aria-describedby` | `string` | — | passthrough attr |  |
 
-Also accepts: `class` (`className` in React), extra attributes (rest props in UI frameworks, `Attrs` in templ/Jinja2/MiniJinja, `attrs` in Twig/Latte; caller wins), children.
+Also accepts: `class` (`className` in React), extra attributes (rest props in UI frameworks, `Attrs` in templ/html/template/Jinja2/MiniJinja, `attrs` in Twig/Latte; caller wins), children.
 
 ## Variants
 
@@ -49,7 +49,7 @@ _No variants: the primitive ships no visual classes; style it with token classes
 
 ## Children
 
-Accepts children (default slot / `children` / `{ children... }` / trusted HTML string in Twig, Latte, Jinja2, MiniJinja — see [runtimes](../runtimes/)). Void tags selected via `tag` render no children.
+Accepts children (default slot / `children` / `{ children... }` / trusted HTML string in Twig, Latte, Jinja2, MiniJinja, `template.HTML` in html/template — see [runtimes](../runtimes/)). Void tags selected via `tag` render no children.
 
 ## ARIA
 
@@ -68,10 +68,11 @@ Compose the part's classes without rendering it (custom root element, no asChild
 | Latte | `\UI8Kit\Latte\Classes::formClasses(['class' => '…'])` |
 | Jinja2 | `form_classes(p)` |
 | MiniJinja | `form_classes(p)` (registered by `ui8kit_minijinja::register`) |
+| html/template | `ui8kit_classes "form" (ui8kit_dict …)` or `ui.FormClasses(ui.FormProps{...})` |
 
 ## Rendered DOM per state
 
-Canonical renderer output (children = `Content`); all 10 runtimes are parity-tested to produce this DOM.
+Canonical renderer output (children = `Content`); all 11 runtimes are parity-tested to produce this DOM.
 
 | State | Props | HTML |
 | --- | --- | --- |
@@ -172,6 +173,12 @@ import "github.com/ui8kit/codegen/generated/templ/ui/form"
 ```jinja
 {% import 'ui8kit.html' as ui %}
 {{ ui.form({'Action': '/login', 'Method': 'post', 'Name': 'login', 'Autocomplete': 'on', 'AriaLabel': 'Sign in', 'Class': 'grid gap-4 p-4 bg-card text-card-foreground'}, children='Content') }}
+```
+
+**Go html/template** ([runtime notes](../runtimes/htmltemplate.md))
+
+```gotemplate
+{{ ui8kit_render "form" (ui8kit_dict "Action" "/login" "Method" "post" "Name" "login" "Autocomplete" "on" "AriaLabel" "Sign in" "Class" "grid gap-4 p-4 bg-card text-card-foreground" "Children" "Content") }}
 ```
 
 ---

@@ -4,7 +4,7 @@
  * render the HTML documented next to it (normalized DOM). Also asserts the
  * generated docs are fresh (same check as `bun run docs:check`).
  *
- * JS runtimes always run; templ/Twig/Latte/Jinja2/MiniJinja need their toolchains
+ * JS runtimes always run; templ/html/template/Twig/Latte/Jinja2/MiniJinja need their toolchains
  * (skipped locally without them, failures under UI8KIT_REQUIRE_ALL_RUNTIMES=1).
  */
 
@@ -79,10 +79,10 @@ it("docs are fresh (bun run docs:check)", () => {
   expect(r.status, r.stderr).toBe(0);
 });
 
-it("every primitive page documents all 10 runtimes", () => {
+it("every primitive page documents all 11 runtimes", () => {
   expect(snips.length).toBeGreaterThan(17);
   for (const s of snips) expect(Object.keys(s.code).sort(), s.page).toEqual(
-    ["jinja2", "latte", "minijinja", "react", "solid", "svelte", "templ", "twig", "vue", "webcomponent"]
+    ["htmltemplate", "jinja2", "latte", "minijinja", "react", "solid", "svelte", "templ", "twig", "vue", "webcomponent"]
   );
 });
 
@@ -198,6 +198,43 @@ toolchainSuite("templ", ok("go", ["version"]), () => {
     // suite runs before tests/parity.templ.test.ts (which otherwise generates them).
     execFileSync(bin, [...args, "generate"], { cwd: mod, stdio: "ignore" });
     return JSON.parse(execFileSync("go", ["run", "./cmd/docsnippets"], { cwd: mod, encoding: "utf8" }));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+toolchainSuite("htmltemplate", ok("go", ["version"]), () => {
+  // The snippets are template source: parsed with ui.Funcs() (as an app's view set) and executed without data.
+  const mod = join(GEN, "htmltemplate");
+  const dir = join(mod, "cmd", "docsnippets");
+  mkdirSync(dir, { recursive: true });
+  try {
+    writeFileSync(join(dir, "main.go"), `package main
+
+import (
+	"encoding/json"
+	"html/template"
+	"os"
+	"strings"
+
+	"github.com/ui8kit/codegen/generated/htmltemplate/ui"
+)
+
+func main() {
+	var srcs []string
+	_ = json.NewDecoder(os.Stdin).Decode(&srcs)
+	out := []string{}
+	for _, s := range srcs {
+		var b strings.Builder
+		if err := template.Must(template.New("doc").Funcs(ui.Funcs()).Parse(s)).Execute(&b, nil); err != nil {
+			b.WriteString("ERROR: " + err.Error())
+		}
+		out = append(out, b.String())
+	}
+	_ = json.NewEncoder(os.Stdout).Encode(out)
+}
+`);
+    return JSON.parse(execFileSync("go", ["run", "./cmd/docsnippets"], { cwd: mod, input: JSON.stringify(snips.map((s) => s.code["htmltemplate"])), encoding: "utf8" }));
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

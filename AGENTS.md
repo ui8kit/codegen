@@ -16,8 +16,8 @@ Spec-driven generator: `bricks/<name>/<name>.def.ts` is the single source of tru
 
 ## Terminology
 
-- The set of outputs is **10 targets** (render targets): 5 UI frameworks (React, Vue 3, Svelte 5, SolidJS, Web Components)
-  + 5 server-side template engines (templ, Twig, Latte, Jinja2, MiniJinja). Say "targets", not "runtimes"/"frameworks", for the set
+- The set of outputs is **11 targets** (render targets): 5 UI frameworks (React, Vue 3, Svelte 5, SolidJS, Web Components)
+  + 6 server-side template engines (templ, html/template, Twig, Latte, Jinja2, MiniJinja). Say "targets", not "runtimes"/"frameworks", for the set
   (see README → Terminology); code identifiers and CLI flags (`--runtimes`, `runtime/`, `r/<runtime>/`) keep their names.
 
 ## Documentation
@@ -29,7 +29,7 @@ Spec-driven generator: `bricks/<name>/<name>.def.ts` is the single source of tru
   (`scripts/docs.ts`) — after changing a brick/fixture run it and commit the result. Hand-written
   notes go only between `<!-- ui8kit-docs:prose:start/end -->`; runtimes/, contract.md, slot.md
   are fully hand-written. `bun run docs:check` (in `verify`) fails on stale docs;
-  `tests/docs.test.ts` executes every doc snippet in all 10 targets.
+  `tests/docs.test.ts` executes every doc snippet in all 11 targets.
 
 ## Commands
 
@@ -89,6 +89,22 @@ Spec-driven generator: `bricks/<name>/<name>.def.ts` is the single source of tru
 - **Children are trusted HTML** (`{{ children|safe }}`, repeated per branch); never route user
   input into children (XSS). Props/text are autoescaped.
 
+## html/template specifics
+
+- Output `generated/htmltemplate/` (`src/emitters/htmltemplate.ts`): package `ui` (one `<brick>.go` + embedded
+  `ui/<brick>/<part>.html` per brick, registered in `init()`), `utils/` = `runtime/go/` (engine-free core) +
+  `runtime/go-htmltemplate/` (props coercion, `AttrsHTML`, registry, `Funcs()`); stdlib only.
+- Every computed value is a Go method `X<n>` on `<Part>Props` (printed with `go-expr.ts`, as templ); templates contain
+  only `if`/`else if eq`/`range`/`end`, `$.X<n>` and `$.Children` (`tests/emitters.test.ts` checks). Never generate
+  `template.HTML(`/`HTMLAttr(`/`JS(`/`CSS(` from data; URLs go through `uiutils.SafeURL`/`SafeImgURL`, then
+  `template.URL` (otherwise html/template rewrites `tel:`/`data:image` to `#ZgotmplZ`); computed JS/CSS attributes
+  are an emitter error.
+- html/template quirks: no dynamic tag or attribute names (`{{if eq}}` branches per tag), comments stripped, `{{if}}`
+  branches must end in the same context, URL values are percent-normalized (the parity suites normalize the expected
+  side with `tests/support/htmltemplate.ts`).
+- Local check: Go on PATH, `bun test tests/parity.htmltemplate.test.ts`.
+- `runtime/go-templ/templ_attrs.go` holds the templ-only helpers: not `*_templ.go`, which `templ generate` deletes.
+
 ## MiniJinja specifics
 
 - Output `generated/minijinja/`: the local crate `ui8kit_minijinja` (no crates.io). The templates are the Jinja2
@@ -144,6 +160,7 @@ npx ui8kit@3 init --yes --framework twig   --dir templates && npx ui8kit@3 add b
 npx ui8kit@3 init --yes --framework latte  --dir templates && npx ui8kit@3 add button
 npx ui8kit@3 init --yes --framework jinja2 --dir templates && npx ui8kit@3 add button
 npx ui8kit@3 init --yes --framework minijinja --dir crates/ui8kit && npx ui8kit@3 add button   # ui8kit >= 3.6
+npx ui8kit@3 init --yes --framework htmltemplate --dir internal/ui8kit && npx ui8kit@3 add button   # ui8kit >= 3.7
 ```
 
 Post-install for server template engines (the CLI prints the exact commands from item `meta`; it never runs them and never edits `composer.json` / `go.mod`):
@@ -156,6 +173,7 @@ Post-install for server template engines (the CLI prints the exact commands from
   (`UI8Kit\\Latte\\` for latte). Twig: `$twig->addExtension(new \UI8Kit\Twig\TwigExtension())`.
 - **jinja2**: `pip install "Jinja2>=3.1,<4"`; `from ui8kit_jinja import environment` → `environment().get_template("ui/button/button.html.j2").render(p={...}, children=...)`.
 - **minijinja**: add `ui8kit_minijinja = { path = "crates/ui8kit" }` to `Cargo.toml` (minijinja 2.24+, `preserve_order`), then `ui8kit_minijinja::register(&mut env)` (Laravel Rust: `app.views().minijinja(ui8kit_minijinja::register)`) → `{% import "ui8kit.html" as ui %}{{ ui.button({'Variant': 'outline'}, children='Save') }}`.
+- **htmltemplate**: nothing to install (stdlib); parse views with `ui.Funcs()` (Laravel Go: `r.ViewFuncs(...)`) → `{{ ui8kit_render "button" (ui8kit_dict "Children" "Save") }}`.
 
 ### Commands and flags (ui8kit 3.2)
 

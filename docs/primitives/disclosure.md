@@ -20,12 +20,12 @@ Disclosure renders a native details element.
 
 ### Props
 
-| Canonical (templ, Jinja2, MiniJinja) | React / Solid | HTML (Svelte, Vue, WC) | Type | Default | Kind | Description |
+| Canonical (templ, html/template, Jinja2, MiniJinja) | React / Solid | HTML (Svelte, Vue, WC) | Type | Default | Kind | Description |
 | --- | --- | --- | --- | --- | --- | --- |
 | `Open` | `open` | `open` | `boolean` | — | prop | initial open state |
 | `Name` | `name` | `name` | `string` | — | passthrough attr |  |
 
-Also accepts: `class` (`className` in React), extra attributes (rest props in UI frameworks, `Attrs` in templ/Jinja2/MiniJinja, `attrs` in Twig/Latte; caller wins), children.
+Also accepts: `class` (`className` in React), extra attributes (rest props in UI frameworks, `Attrs` in templ/html/template/Jinja2/MiniJinja, `attrs` in Twig/Latte; caller wins), children.
 
 ### Variants
 
@@ -33,7 +33,7 @@ _No variants: the primitive ships no visual classes; style it with token classes
 
 ### Children
 
-Accepts children (default slot / `children` / `{ children... }` / trusted HTML string in Twig, Latte, Jinja2, MiniJinja — see [runtimes](../runtimes/)). Void tags selected via `tag` render no children.
+Accepts children (default slot / `children` / `{ children... }` / trusted HTML string in Twig, Latte, Jinja2, MiniJinja, `template.HTML` in html/template — see [runtimes](../runtimes/)). Void tags selected via `tag` render no children.
 
 ### ARIA
 
@@ -51,10 +51,11 @@ Compose the part's classes without rendering it (custom root element, no asChild
 | Latte | `\UI8Kit\Latte\Classes::disclosureClasses(['class' => '…'])` |
 | Jinja2 | `disclosure_classes(p)` |
 | MiniJinja | `disclosure_classes(p)` (registered by `ui8kit_minijinja::register`) |
+| html/template | `ui8kit_classes "disclosure" (ui8kit_dict …)` or `ui.DisclosureClasses(ui.DisclosureProps{...})` |
 
 ### Rendered DOM per state
 
-Canonical renderer output (children = `Content`); all 10 runtimes are parity-tested to produce this DOM.
+Canonical renderer output (children = `Content`); all 11 runtimes are parity-tested to produce this DOM.
 
 | State | Props | HTML |
 | --- | --- | --- |
@@ -151,6 +152,12 @@ import "github.com/ui8kit/codegen/generated/templ/ui/disclosure"
 {{ ui.disclosure({'Open': true, 'Name': 'faq'}, children='Content') }}
 ```
 
+**Go html/template** ([runtime notes](../runtimes/htmltemplate.md))
+
+```gotemplate
+{{ ui8kit_render "disclosure" (ui8kit_dict "Open" true "Name" "faq" "Children" "Content") }}
+```
+
 ## Summary
 
 Summary renders the native summary (the disclosure trigger).
@@ -159,7 +166,7 @@ Summary renders the native summary (the disclosure trigger).
 
 _No typed props (only class / attrs / children)._
 
-Also accepts: `class` (`className` in React), extra attributes (rest props in UI frameworks, `Attrs` in templ/Jinja2/MiniJinja, `attrs` in Twig/Latte; caller wins), children.
+Also accepts: `class` (`className` in React), extra attributes (rest props in UI frameworks, `Attrs` in templ/html/template/Jinja2/MiniJinja, `attrs` in Twig/Latte; caller wins), children.
 
 ### Variants
 
@@ -167,7 +174,7 @@ _No variants: the primitive ships no visual classes; style it with token classes
 
 ### Children
 
-Accepts children (default slot / `children` / `{ children... }` / trusted HTML string in Twig, Latte, Jinja2, MiniJinja — see [runtimes](../runtimes/)). Void tags selected via `tag` render no children.
+Accepts children (default slot / `children` / `{ children... }` / trusted HTML string in Twig, Latte, Jinja2, MiniJinja, `template.HTML` in html/template — see [runtimes](../runtimes/)). Void tags selected via `tag` render no children.
 
 ### ARIA
 
@@ -185,10 +192,11 @@ Compose the part's classes without rendering it (custom root element, no asChild
 | Latte | `\UI8Kit\Latte\Classes::summaryClasses(['class' => '…'])` |
 | Jinja2 | `summary_classes(p)` |
 | MiniJinja | `summary_classes(p)` (registered by `ui8kit_minijinja::register`) |
+| html/template | `ui8kit_classes "summary" (ui8kit_dict …)` or `ui.SummaryClasses(ui.SummaryProps{...})` |
 
 ### Rendered DOM per state
 
-Canonical renderer output (children = `Content`); all 10 runtimes are parity-tested to produce this DOM.
+Canonical renderer output (children = `Content`); all 11 runtimes are parity-tested to produce this DOM.
 
 | State | Props | HTML |
 | --- | --- | --- |
@@ -281,6 +289,12 @@ import "github.com/ui8kit/codegen/generated/templ/ui/disclosure"
 ```jinja
 {% import 'ui8kit.html' as ui %}
 {{ ui.summary({}, children='Content') }}
+```
+
+**Go html/template** ([runtime notes](../runtimes/htmltemplate.md))
+
+```gotemplate
+{{ ui8kit_render "summary" (ui8kit_dict "Children" "Content") }}
 ```
 
 ---

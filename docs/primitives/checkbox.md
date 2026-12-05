@@ -18,7 +18,7 @@ Checkbox renders input[type=checkbox].
 
 ## Props
 
-| Canonical (templ, Jinja2, MiniJinja) | React / Solid | HTML (Svelte, Vue, WC) | Type | Default | Kind | Description |
+| Canonical (templ, html/template, Jinja2, MiniJinja) | React / Solid | HTML (Svelte, Vue, WC) | Type | Default | Kind | Description |
 | --- | --- | --- | --- | --- | --- | --- |
 | `ID` | `id` | `id` | `string` | — | passthrough attr |  |
 | `Name` | `name` | `name` | `string` | — | passthrough attr |  |
@@ -29,7 +29,7 @@ Checkbox renders input[type=checkbox].
 | `AriaInvalid` | `aria-invalid` | `aria-invalid` | `string` | — | passthrough attr |  |
 | `AriaDescribedBy` | `aria-describedby` | `aria-describedby` | `string` | — | passthrough attr |  |
 
-Also accepts: `class` (`className` in React), extra attributes (rest props in UI frameworks, `Attrs` in templ/Jinja2/MiniJinja, `attrs` in Twig/Latte; caller wins).
+Also accepts: `class` (`className` in React), extra attributes (rest props in UI frameworks, `Attrs` in templ/html/template/Jinja2/MiniJinja, `attrs` in Twig/Latte; caller wins).
 
 ## Variants
 
@@ -56,10 +56,11 @@ Compose the part's classes without rendering it (custom root element, no asChild
 | Latte | `\UI8Kit\Latte\Classes::checkboxClasses(['class' => '…'])` |
 | Jinja2 | `checkbox_classes(p)` |
 | MiniJinja | `checkbox_classes(p)` (registered by `ui8kit_minijinja::register`) |
+| html/template | `ui8kit_classes "checkbox" (ui8kit_dict …)` or `ui.CheckboxClasses(ui.CheckboxProps{...})` |
 
 ## Rendered DOM per state
 
-Canonical renderer output (children = `Content`); all 10 runtimes are parity-tested to produce this DOM.
+Canonical renderer output (children = `Content`); all 11 runtimes are parity-tested to produce this DOM.
 
 | State | Props | HTML |
 | --- | --- | --- |
@@ -155,6 +156,12 @@ import "github.com/ui8kit/codegen/generated/templ/ui/checkbox"
 ```jinja
 {% import 'ui8kit.html' as ui %}
 {{ ui.checkbox({'Name': 't', 'Value': '1', 'Checked': true, 'Required': true}) }}
+```
+
+**Go html/template** ([runtime notes](../runtimes/htmltemplate.md))
+
+```gotemplate
+{{ ui8kit_render "checkbox" (ui8kit_dict "Name" "t" "Value" "1" "Checked" true "Required" true) }}
 ```
 
 ---

@@ -159,11 +159,11 @@ function emitPropsStruct(part: PartDef): string {
   return `// ${part.name}Props configures ${part.name}.\ntype ${part.name}Props struct {\n${fields.join("\n")}\n}`;
 }
 
-function derivedFn(part: PartDef, name: string): string {
+export function derivedFn(part: PartDef, name: string): string {
   return `${lowerFirst(part.name)}${pascalCase(name)}`;
 }
 
-function goCtx(part: PartDef, env: TypeEnv): GoPrintCtx {
+export function goCtx(part: PartDef, env: TypeEnv): GoPrintCtx {
   return {
     env,
     propCode: (name) => `p.${name}`,
@@ -173,7 +173,7 @@ function goCtx(part: PartDef, env: TypeEnv): GoPrintCtx {
 }
 
 /** Class merge in the fixed contract order (recipe → static → extra → state → Class). */
-function classCall(part: PartDef, spec: ClassSpec, ctx: GoPrintCtx): string {
+export function classCall(part: PartDef, spec: ClassSpec, ctx: GoPrintCtx): string {
   const tail: string[] = [];
   if (spec.staticBase) tail.push(JSON.stringify(spec.staticBase));
   for (const e of spec.extra ?? []) tail.push(stringGo(e, ctx));
@@ -205,7 +205,7 @@ function emitClassesFunc(part: PartDef, ctx: GoPrintCtx): string {
   );
 }
 
-function emitGenFile(brick: BrickDef, pkg: string, stem: string): GeneratedFile {
+export function emitGenFile(brick: BrickDef, pkg: string, stem: string): GeneratedFile {
   const lines = [`// ${BANNER}`, ``, `package ${pkg}`, ``, `import (`, `\t_ "embed"`, ``, `\tuiutils "${TEMPL_MODULE}/utils"`, `)`];
   for (const [id, file] of Object.entries(brick.recipeFiles)) {
     const varName = pascalCase(id) + "Variants";

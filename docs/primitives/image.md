@@ -22,7 +22,7 @@ Image renders an img element; alt is always emitted.
 
 ### Props
 
-| Canonical (templ, Jinja2, MiniJinja) | React / Solid | HTML (Svelte, Vue, WC) | Type | Default | Kind | Description |
+| Canonical (templ, html/template, Jinja2, MiniJinja) | React / Solid | HTML (Svelte, Vue, WC) | Type | Default | Kind | Description |
 | --- | --- | --- | --- | --- | --- | --- |
 | `Src` | `src` | `src` | `string` | — | passthrough attr |  |
 | `Alt` | `alt` | `alt` | `string` (required) | — | prop | alternative text; empty string for decorative images |
@@ -33,7 +33,7 @@ Image renders an img element; alt is always emitted.
 | `Loading` | `loading` | `loading` | `string` | — | passthrough attr |  |
 | `Decoding` | `decoding` | `decoding` | `string` | — | passthrough attr |  |
 
-Also accepts: `class` (`className` in React), extra attributes (rest props in UI frameworks, `Attrs` in templ/Jinja2/MiniJinja, `attrs` in Twig/Latte; caller wins).
+Also accepts: `class` (`className` in React), extra attributes (rest props in UI frameworks, `Attrs` in templ/html/template/Jinja2/MiniJinja, `attrs` in Twig/Latte; caller wins).
 
 ### Variants
 
@@ -59,10 +59,11 @@ Compose the part's classes without rendering it (custom root element, no asChild
 | Latte | `\UI8Kit\Latte\Classes::imageClasses(['class' => '…'])` |
 | Jinja2 | `image_classes(p)` |
 | MiniJinja | `image_classes(p)` (registered by `ui8kit_minijinja::register`) |
+| html/template | `ui8kit_classes "image" (ui8kit_dict …)` or `ui.ImageClasses(ui.ImageProps{...})` |
 
 ### Rendered DOM per state
 
-Canonical renderer output (children = `Content`); all 10 runtimes are parity-tested to produce this DOM.
+Canonical renderer output (children = `Content`); all 11 runtimes are parity-tested to produce this DOM.
 
 | State | Props | HTML |
 | --- | --- | --- |
@@ -158,6 +159,12 @@ import "github.com/ui8kit/codegen/generated/templ/ui/image"
 {{ ui.image({'Src': '/a.png', 'Alt': 'A cat', 'Width': '64', 'Height': '64', 'Loading': 'lazy', 'Decoding': 'async'}) }}
 ```
 
+**Go html/template** ([runtime notes](../runtimes/htmltemplate.md))
+
+```gotemplate
+{{ ui8kit_render "image" (ui8kit_dict "Src" "/a.png" "Alt" "A cat" "Width" "64" "Height" "64" "Loading" "lazy" "Decoding" "async") }}
+```
+
 ## Picture
 
 Picture wraps Source candidates and a fallback Image.
@@ -166,7 +173,7 @@ Picture wraps Source candidates and a fallback Image.
 
 _No typed props (only class / attrs / children)._
 
-Also accepts: `class` (`className` in React), extra attributes (rest props in UI frameworks, `Attrs` in templ/Jinja2/MiniJinja, `attrs` in Twig/Latte; caller wins), children.
+Also accepts: `class` (`className` in React), extra attributes (rest props in UI frameworks, `Attrs` in templ/html/template/Jinja2/MiniJinja, `attrs` in Twig/Latte; caller wins), children.
 
 ### Variants
 
@@ -174,7 +181,7 @@ _No variants: the primitive ships no visual classes; style it with token classes
 
 ### Children
 
-Accepts children (default slot / `children` / `{ children... }` / trusted HTML string in Twig, Latte, Jinja2, MiniJinja — see [runtimes](../runtimes/)). Void tags selected via `tag` render no children.
+Accepts children (default slot / `children` / `{ children... }` / trusted HTML string in Twig, Latte, Jinja2, MiniJinja, `template.HTML` in html/template — see [runtimes](../runtimes/)). Void tags selected via `tag` render no children.
 
 ### ARIA
 
@@ -192,10 +199,11 @@ Compose the part's classes without rendering it (custom root element, no asChild
 | Latte | `\UI8Kit\Latte\Classes::pictureClasses(['class' => '…'])` |
 | Jinja2 | `picture_classes(p)` |
 | MiniJinja | `picture_classes(p)` (registered by `ui8kit_minijinja::register`) |
+| html/template | `ui8kit_classes "picture" (ui8kit_dict …)` or `ui.PictureClasses(ui.PictureProps{...})` |
 
 ### Rendered DOM per state
 
-Canonical renderer output (children = `Content`); all 10 runtimes are parity-tested to produce this DOM.
+Canonical renderer output (children = `Content`); all 11 runtimes are parity-tested to produce this DOM.
 
 | State | Props | HTML |
 | --- | --- | --- |
@@ -290,20 +298,26 @@ import "github.com/ui8kit/codegen/generated/templ/ui/image"
 {{ ui.picture({}, children='Content') }}
 ```
 
+**Go html/template** ([runtime notes](../runtimes/htmltemplate.md))
+
+```gotemplate
+{{ ui8kit_render "picture" (ui8kit_dict "Children" "Content") }}
+```
+
 ## Source
 
 Source renders a source candidate inside picture.
 
 ### Props
 
-| Canonical (templ, Jinja2, MiniJinja) | React / Solid | HTML (Svelte, Vue, WC) | Type | Default | Kind | Description |
+| Canonical (templ, html/template, Jinja2, MiniJinja) | React / Solid | HTML (Svelte, Vue, WC) | Type | Default | Kind | Description |
 | --- | --- | --- | --- | --- | --- | --- |
 | `SrcSet` | `srcSet` | `srcset` | `string` | — | passthrough attr |  |
 | `Media` | `media` | `media` | `string` | — | passthrough attr |  |
 | `Type` | `type` | `type` | `string` | — | passthrough attr |  |
 | `Sizes` | `sizes` | `sizes` | `string` | — | passthrough attr |  |
 
-Also accepts: extra attributes (rest props in UI frameworks, `Attrs` in templ/Jinja2/MiniJinja, `attrs` in Twig/Latte; caller wins).
+Also accepts: extra attributes (rest props in UI frameworks, `Attrs` in templ/html/template/Jinja2/MiniJinja, `attrs` in Twig/Latte; caller wins).
 
 ### Variants
 
@@ -319,7 +333,7 @@ Void / self-contained element: children are not accepted.
 
 ### Rendered DOM per state
 
-Canonical renderer output (children = `Content`); all 10 runtimes are parity-tested to produce this DOM.
+Canonical renderer output (children = `Content`); all 11 runtimes are parity-tested to produce this DOM.
 
 | State | Props | HTML |
 | --- | --- | --- |
@@ -411,6 +425,12 @@ import "github.com/ui8kit/codegen/generated/templ/ui/image"
 ```jinja
 {% import 'ui8kit.html' as ui %}
 {{ ui.source({'SrcSet': '/a.webp', 'Type': 'image/webp', 'Media': '(min-width: 40rem)', 'Sizes': '100vw'}) }}
+```
+
+**Go html/template** ([runtime notes](../runtimes/htmltemplate.md))
+
+```gotemplate
+{{ ui8kit_render "source" (ui8kit_dict "SrcSet" "/a.webp" "Type" "image/webp" "Media" "(min-width: 40rem)" "Sizes" "100vw") }}
 ```
 
 ---

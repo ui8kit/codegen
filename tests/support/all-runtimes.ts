@@ -1,6 +1,6 @@
 /**
- * Render one fixed list of cases through all 9 real runtimes (React, Svelte, Vue, Solid, web components,
- * templ, Twig, Latte, Jinja2, MiniJinja) plus the canonical renderer, with one canonical props shape per case
+ * Render one fixed list of cases through all 11 real runtimes (React, Svelte, Vue, Solid, web components,
+ * templ, Go html/template, Twig, Latte, Jinja2, MiniJinja) plus the canonical renderer, with one canonical props shape per case
  * (`Attrs` = the server escape hatch; JS runtimes receive its entries as rest props, so they come last there).
  * Used by `tests/parity.attrs.test.ts` (attribute-rule parity with explicit expected HTML).
  */
@@ -25,12 +25,14 @@ import { renderPart } from "../../src/domain/render";
 import { phpItemKey, phpParamName } from "../../src/emitters/php-common";
 import { jinjaTemplateOf } from "../../src/emitters/jinja2";
 import { TEMPL_VERSION } from "../../src/emitters/templ";
+import { htmlTemplateNameOf } from "../../src/emitters/htmltemplate";
+import { htmlTemplateAvailable, runHtmlTemplate } from "./htmltemplate";
 import { ensureGenerated } from "./ensure-generated";
 import { minijinjaAvailable, runMiniJinja } from "./minijinja";
 import { loadGeneratedUiModules } from "./generated-ui";
 import { hasChildren, htmlRuntimeProps, reactProps, solidProps, vueProps, type CanonicalProps } from "./props";
 
-export const RUNTIMES = ["react", "svelte", "vue", "solid", "webcomponent", "templ", "twig", "latte", "jinja2", "minijinja"] as const;
+export const RUNTIMES = ["react", "svelte", "vue", "solid", "webcomponent", "templ", "htmltemplate", "twig", "latte", "jinja2", "minijinja"] as const;
 export type Runtime = (typeof RUNTIMES)[number];
 export interface AttrCase { part: string; props: CanonicalProps }
 export type Rendered = Record<Runtime | "canonical", string>;
@@ -42,6 +44,7 @@ const ok = (cmd: string, args: string[], cwd?: string) => spawnSync(cmd, args, {
 
 export const toolchains = {
   templ: ok("go", ["version"]),
+  htmltemplate: htmlTemplateAvailable,
   php: ok("php", ["--version"]) && ok("composer", ["--version"]),
   jinja2: ok(process.env["PYTHON"] ?? "python3", ["-c", "import jinja2"]),
   minijinja: minijinjaAvailable,
@@ -126,6 +129,10 @@ export async function renderEverywhere(cases: AttrCase[]): Promise<Array<Partial
       return { name: `${b.dir}/${p.name}`, props: c.props, children: kidsOf(c) };
     })))) as string[];
     html.forEach((s, i) => (out[i]!.templ = s));
+  }
+  if (toolchains.htmltemplate) {
+    const html = runHtmlTemplate(cases.map((c) => ({ name: htmlTemplateNameOf(brickOf(c.part)[1]), props: c.props, children: kidsOf(c) })));
+    html.forEach((s, i) => (out[i]!.htmltemplate = s));
   }
   if (toolchains.php) {
     for (const rt of ["twig", "latte"] as const) {

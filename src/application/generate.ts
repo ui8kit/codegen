@@ -29,6 +29,13 @@ import { SPEC_VERSION } from "./specs";
 import { TwigEmitter } from "../emitters/twig";
 import { LatteEmitter } from "../emitters/latte";
 import {
+  emitHtmlTemplateFuncs,
+  emitHtmlTemplateGoMod,
+  emitHtmlTemplateParity,
+  emitHtmlTemplateTags,
+  HtmlTemplateEmitter,
+} from "../emitters/htmltemplate";
+import {
   emitClassesPhp,
   emitComposerJson,
   emitPhpParityHarness,
@@ -38,7 +45,7 @@ import {
   type PhpRuntime,
 } from "../emitters/php-common";
 
-export type RuntimeName = "react" | "svelte" | "vue" | "solid" | "webcomponent" | "templ" | "jinja2" | "twig" | "latte" | "minijinja";
+export type RuntimeName = "react" | "svelte" | "vue" | "solid" | "webcomponent" | "templ" | "jinja2" | "twig" | "latte" | "minijinja" | "htmltemplate";
 
 /** Runtimes that consume the shared TypeScript layer (`ui/*.shared.ts`, `utils/*.ts`). */
 export const TS_RUNTIMES: RuntimeName[] = ["react", "svelte", "vue", "solid", "webcomponent"];
@@ -58,7 +65,7 @@ export interface GenerateOptions {
 }
 
 const PACKAGE_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-export const ALL_RUNTIMES: RuntimeName[] = ["react", "svelte", "vue", "solid", "webcomponent", "templ", "jinja2", "twig", "latte", "minijinja"];
+export const ALL_RUNTIMES: RuntimeName[] = ["react", "svelte", "vue", "solid", "webcomponent", "templ", "jinja2", "twig", "latte", "minijinja", "htmltemplate"];
 
 export async function generateFiles(
   bricks: BrickDef[],
@@ -78,6 +85,7 @@ export async function generateFiles(
   if (runtimes.includes("twig")) emitters.push(new TwigEmitter());
   if (runtimes.includes("latte")) emitters.push(new LatteEmitter());
   if (runtimes.includes("minijinja")) emitters.push(new Jinja2Emitter("minijinja"));
+  if (runtimes.includes("htmltemplate")) emitters.push(new HtmlTemplateEmitter());
 
   const files: GeneratedFile[] = [];
   const emitTs = runtimes.some((r) => TS_RUNTIMES.includes(r));
@@ -106,6 +114,7 @@ export async function generateFiles(
   if (runtimes.includes("templ")) files.push(...(await templSupportFiles(bricks)));
   if (runtimes.includes("jinja2")) files.push(...(await jinja2SupportFiles(bricks)));
   if (runtimes.includes("minijinja")) files.push(...(await minijinjaSupportFiles(bricks)));
+  if (runtimes.includes("htmltemplate")) files.push(...(await htmlTemplateSupportFiles()));
   for (const php of ["twig", "latte"] as const) {
     if (runtimes.includes(php)) files.push(...(await phpSupportFiles(bricks, php)));
   }
@@ -171,6 +180,19 @@ async function templSupportFiles(bricks: BrickDef[]): Promise<GeneratedFile[]> {
     if (name.endsWith(".go")) files.push({ path: `templ/utils/${name}`, contents: `// ${BANNER}\n\n${await readFile(join(templDir, name), "utf8")}` });
   }
   files.push(emitGoTags(), emitGoMod(), emitGoParityHarness(bricks));
+  return files;
+}
+
+/** The Go module under `htmltemplate/` (stdlib only): the engine-free core + html/template helpers, tags, ui/funcs.go, go.mod, parity. */
+async function htmlTemplateSupportFiles(): Promise<GeneratedFile[]> {
+  const files: GeneratedFile[] = [];
+  for (const dir of ["go", "go-htmltemplate"]) {
+    const abs = join(PACKAGE_ROOT, "runtime", dir);
+    for (const name of (await readdir(abs)).sort()) {
+      if (name.endsWith(".go")) files.push({ path: `htmltemplate/utils/${name}`, contents: `// ${BANNER}\n\n${await readFile(join(abs, name), "utf8")}` });
+    }
+  }
+  files.push(emitHtmlTemplateTags(), emitHtmlTemplateGoMod(), emitHtmlTemplateFuncs(), emitHtmlTemplateParity());
   return files;
 }
 

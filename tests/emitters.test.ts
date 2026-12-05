@@ -332,3 +332,36 @@ describe("minijinja emitter", () => {
     expect(file("rules/minijinja/rules.json")).toContain("**/*.html");
   });
 });
+
+describe("htmltemplate emitter", () => {
+  const goFiles = files.filter((f) => f.path.startsWith("htmltemplate/ui/") && f.path.endsWith(".go"));
+  const templates = files.filter((f) => f.path.startsWith("htmltemplate/ui/") && f.path.endsWith(".html"));
+
+  it("one Go file and one .html template per part (stdlib only)", () => {
+    expect(templates.length).toBe(bricks.reduce((n, b) => n + b.parts.length, 0));
+    expect(file("htmltemplate/go.mod")).not.toContain("require");
+    for (const f of goFiles) expect(f.contents, f.path).not.toContain("github.com/a-h/templ");
+  });
+
+  it("never marks computed strings as trusted HTML / JS / CSS", () => {
+    for (const f of goFiles) {
+      expect(f.contents, f.path).not.toMatch(/template\.(HTML|HTMLAttr|JS|JSStr|CSS)\(/);
+    }
+  });
+
+  it("templates only call methods of their props (no field printing, no FuncMap)", () => {
+    for (const f of templates) {
+      const body = f.contents.slice(f.contents.indexOf("*/ -}}") + 6);
+      for (const [, action] of body.matchAll(/\{\{-?\s*([^}]*?)\s*-?\}\}/g)) {
+        expect(action, f.path).toMatch(/^(end|else|else if eq \$\.X\d+ "[a-z0-9]+"|if eq \$\.X\d+ "[a-z0-9]+"|(if |else if )?\$\.X\d+( \$item)?|\$\.Children|range \$item := \$\.\w+)$/);
+      }
+    }
+  });
+
+  it("URL attributes go through SafeURL/SafeImgURL then template.URL", () => {
+    const link = file("htmltemplate/ui/link.go");
+    expect(link).toContain("template.URL(uiutils.SafeURL(");
+    expect(file("htmltemplate/ui/image.go")).toContain("uiutils.SafeImgURL(");
+    expect(file("htmltemplate/ui/image.go")).toContain("template.Srcset(");
+  });
+});
