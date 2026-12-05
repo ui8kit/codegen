@@ -41,13 +41,17 @@ Template functions (`ui.Funcs()`):
 
 ### Laravel Go
 
-Views are collected from `.html` files and named `ns::a.b`; the kit needs no views of its own, only the funcs:
+Views are collected from `.html` files and named `ns::a.b`; the kit needs no views of its own, only the funcs
+(`bootstrap/app.go`):
 
 ```go
-func (p *Package) Register(r *laravel.Registrar) {
-	r.ViewFuncs(func(ctx context.Context) template.FuncMap { return ui.Funcs() })
+laravel.Options{
+	// …
+	ViewFuncs: func(ctx context.Context) template.FuncMap { return ui.Funcs() },
 }
 ```
+
+In a package: `r.ViewFuncs(func(ctx context.Context) template.FuncMap { return ui.Funcs() })` in `Register`.
 
 `{{ ui8kit_render "button" (ui8kit_dict "Children" "Go") }}` then works in every view; Laravel's own `render`,
 `merge` and `csrfField` keep working (`merge` sorts keys and applies Laravel's filters; prefer `Attrs`).

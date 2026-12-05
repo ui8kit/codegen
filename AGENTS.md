@@ -173,7 +173,7 @@ Post-install for server template engines (the CLI prints the exact commands from
   (`UI8Kit\\Latte\\` for latte). Twig: `$twig->addExtension(new \UI8Kit\Twig\TwigExtension())`.
 - **jinja2**: `pip install "Jinja2>=3.1,<4"`; `from ui8kit_jinja import environment` → `environment().get_template("ui/button/button.html.j2").render(p={...}, children=...)`.
 - **minijinja**: add `ui8kit_minijinja = { path = "crates/ui8kit" }` to `Cargo.toml` (minijinja 2.24+, `preserve_order`), then `ui8kit_minijinja::register(&mut env)` (Laravel Rust: `app.views().minijinja(ui8kit_minijinja::register)`) → `{% import "ui8kit.html" as ui %}{{ ui.button({'Variant': 'outline'}, children='Save') }}`.
-- **htmltemplate**: nothing to install (stdlib); parse views with `ui.Funcs()` (Laravel Go: `r.ViewFuncs(...)`) → `{{ ui8kit_render "button" (ui8kit_dict "Children" "Save") }}`.
+- **htmltemplate**: nothing to install (stdlib); parse views with `ui.Funcs()` (Laravel Go: `laravel.Options{ViewFuncs: …}`) → `{{ ui8kit_render "button" (ui8kit_dict "Children" "Save") }}`.
 
 ### Commands and flags (ui8kit 3.2)
 

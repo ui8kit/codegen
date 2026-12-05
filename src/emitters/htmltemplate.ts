@@ -407,7 +407,7 @@ export function emitHtmlTemplateFuncs(): GeneratedFile {
 //	t := template.New("page").Funcs(ui.Funcs())
 //	{{ui8kit_render "button" (ui8kit_dict "Variant" "outline" "Children" "Save")}}
 //
-// Laravel Go: app.ViewFuncs(func(ctx context.Context) template.FuncMap { return ui.Funcs() }).
+// Laravel Go: laravel.Options{ViewFuncs: func(ctx context.Context) template.FuncMap { return ui.Funcs() }}.
 // SECURITY: Children are markup only as template.HTML (another ui8kit_render, or the app's own render helper);
 // a plain string is escaped. Never convert user input to template.HTML.
 package ui

@@ -175,8 +175,8 @@ every case with React SSR, the canonical renderer and Python Jinja2. Without car
 package `ui` with a `<brick>.go` per brick (typed props, classes, `init()` registration) and the templates
 `ui/<brick>/<part>.html` embedded with `//go:embed`; helpers in `utils/` (the engine-free `runtime/go/` core plus
 `runtime/go-htmltemplate/`). Templates only print methods of their props; URLs are checked in Go, then typed
-`template.URL`; dynamic tags are `{{if eq …}}` branches. Laravel Go: `r.ViewFuncs(func(ctx context.Context)
-template.FuncMap { return ui.Funcs() })`.
+`template.URL`; dynamic tags are `{{if eq …}}` branches. Laravel Go: `laravel.Options{ViewFuncs: func(ctx context.Context)
+template.FuncMap { return ui.Funcs() }}`.
 
 ```gotemplate
 {{ ui8kit_render "button" (ui8kit_dict "Variant" "outline" "Children" "Save") }}
@@ -277,7 +277,7 @@ Post-install for server template engines (the CLI prints the exact commands from
   (`UI8Kit\\Latte\\` for latte). Twig: `$twig->addExtension(new \UI8Kit\Twig\TwigExtension())`.
 - **jinja2**: `pip install "Jinja2>=3.1,<4"`; `from ui8kit_jinja import environment` → `environment().get_template("ui/button/button.html.j2").render(p={...}, children=...)`.
 - **minijinja**: add `ui8kit_minijinja = { path = "crates/ui8kit" }` to `Cargo.toml` (minijinja 2.24+, `preserve_order`), then `ui8kit_minijinja::register(&mut env)` (Laravel Rust: `app.views().minijinja(ui8kit_minijinja::register)`) → `{% import "ui8kit.html" as ui %}{{ ui.button({'Variant': 'outline'}, children='Save') }}`.
-- **htmltemplate**: nothing to install (stdlib); with `go.mod` present the utils import is rewritten to `<module>/<dir>/utils`. Parse your views with `ui.Funcs()` (Laravel Go: `r.ViewFuncs(func(ctx context.Context) template.FuncMap { return ui.Funcs() })`) → `{{ ui8kit_render "button" (ui8kit_dict "Children" "Save") }}`; `go build ./...`.
+- **htmltemplate**: nothing to install (stdlib); with `go.mod` present the utils import is rewritten to `<module>/<dir>/utils`. Parse your views with `ui.Funcs()` (Laravel Go: `laravel.Options{ViewFuncs: func(ctx context.Context) template.FuncMap { return ui.Funcs() }}`) → `{{ ui8kit_render "button" (ui8kit_dict "Children" "Save") }}`; `go build ./...`.
 
 ### Commands and flags (ui8kit 3.2)
 

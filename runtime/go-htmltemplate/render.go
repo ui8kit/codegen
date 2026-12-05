@@ -91,7 +91,7 @@ func List(xs ...any) []any { return xs }
 
 // Funcs is the template.FuncMap of the kit: ui8kit_render, ui8kit_classes, ui8kit_attrs, ui8kit_dict, ui8kit_list,
 // ui8kit_cn.
-// Laravel Go: app.ViewFuncs(func(ctx context.Context) template.FuncMap { return ui.Funcs() }).
+// Laravel Go: laravel.Options{ViewFuncs: func(ctx context.Context) template.FuncMap { return ui.Funcs() }}.
 func Funcs() template.FuncMap {
 	return template.FuncMap{
 		"ui8kit_render":  Render,

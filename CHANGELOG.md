@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.7.1 (2026-12-05)
+
+- html/template docs and agent rules: Laravel Go wiring is `laravel.Options{ViewFuncs: … ui.Funcs()}` (app) or
+  `r.ViewFuncs(…)` (package; `app.ViewFuncs` does not exist); render-name example `select_option`; extra attributes
+  via the `Attrs` prop; Lucide icons as a view partial or a Go `template.HTML` constant. Generated code unchanged.
+
 ## 3.7.0 (2026-12-05)
 
 - **New target — Go html/template** (`--runtimes htmltemplate`, the 11th target; stdlib only, Laravel Go views).
