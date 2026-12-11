@@ -50,6 +50,10 @@ path = "src/lib.rs"
 [dependencies]
 minijinja = { version = "${MINIJINJA_VERSION}", default-features = false, features = ["builtins", "macros", "multi_template", "serde", "std_collections", "preserve_order"] }
 serde_json = "1"
+
+# Explicit opt-out of a consuming workspace's [workspace.lints]: the crate is generated and excluded from clippy
+# in the apps that install it, so Cargo must not warn "missing [lints] to inherit [workspace.lints]".
+[lints]
 `,
   };
 }

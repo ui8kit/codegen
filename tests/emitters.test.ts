@@ -318,6 +318,8 @@ describe("minijinja emitter", () => {
     expect(file("minijinja/Cargo.toml")).toContain('name = "ui8kit_minijinja"');
     expect(file("minijinja/Cargo.toml")).toContain('"preserve_order"');
     expect(file("minijinja/Cargo.toml")).toContain('build = "build.rs"');
+    // An empty [lints] table: installed into a Cargo workspace, the crate opts out of [workspace.lints] instead of warning.
+    expect(file("minijinja/Cargo.toml")).toMatch(/\n\[lints\]\n$/);
     // Templates are embedded by build.rs from what is installed (a partial `ui8kit add` compiles); recipes are inlined.
     expect(file("minijinja/build.rs")).toContain("collect(&root, &root, true, &mut found);");
     // Layered registries: extensions src/ext/<name>/mod.rs + JSON assets (ui8kit_minijinja::asset).
